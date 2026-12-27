@@ -1,4 +1,4 @@
-@extends('admin/main/format')
+@extends('Admin/Main/format')
 
 @section('head')
     <link rel="stylesheet" href="{{asset("asset/css/Admin/Register.css")}}">
@@ -6,5 +6,5 @@
 
 @section('content')
 
-    @include("admin/main/layout/Register/$page")
+    @include("Admin/Main/layout/Register/$page")
 @endsection

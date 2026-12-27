@@ -1,4 +1,4 @@
-@extends('admin/main/format')
+@extends('Admin/Main/format')
 
 @section('head')
     <link rel="stylesheet" href="{{asset("asset/css/Admin/Setting.css")}}">
@@ -6,6 +6,6 @@
 
 @section('content')
 
-    @include('admin.main.layout.SettingInclude.setting')
+    @include('Admin.Main.layout.SettingInclude.setting')
 
 @endsection

@@ -1,4 +1,4 @@
-@extends('admin/main/format')
+@extends('Admin/Main/format')
 
 @section('head')
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
@@ -9,6 +9,6 @@
 
 @section('content')
 
-    @include("admin/main/layout/Battery/$page")
+    @include("Admin/Main/layout/Battery/$page")
 
 @endsection

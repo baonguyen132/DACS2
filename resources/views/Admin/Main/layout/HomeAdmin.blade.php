@@ -1,4 +1,4 @@
-@extends('admin/main/format')
+@extends('Admin/Main/format')
 
 @section('head')
     <link rel="stylesheet" href="{{asset("asset/css/Admin/Home.css")}}">

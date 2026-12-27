@@ -28,7 +28,7 @@
 
 </head>
 <body>
-    @include('admin/main/include/navbar')
-    @include('admin/main/include/content')
+    @include('Admin/Main/include/navbar')
+    @include('Admin/Main/include/content')
 </body>
 </html>
