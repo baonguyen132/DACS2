@@ -6,6 +6,7 @@ services:
     container_name: dacs2_app
     restart: unless-stopped
     working_dir: /var/www
+    command: ["php-fpm"]
     volumes:
       - .:/var/www
     extra_hosts:
