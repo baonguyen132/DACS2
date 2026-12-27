@@ -32,9 +32,9 @@ return [
     ],
 
     'google' => [
-        'client_id' => '7239853454-lmmgem2e993jfak5vkqcpuj82djg55pk.apps.googleusercontent.com',
-        'client_secret' => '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',
-        'redirect' => '/login/socialite/gmail/callback',
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', '/login/socialite/gmail/callback'),
     ],
 
 
