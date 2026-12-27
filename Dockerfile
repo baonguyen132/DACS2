@@ -36,4 +36,4 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/ent
 EXPOSE 10000
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["sh", "-c", "php -S 0.0.0.0:${PORT:-10000} -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"]
+CMD ["sh", "-c", "cd /var/www/public && php -S 0.0.0.0:${PORT:-10000} /var/www/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"]
