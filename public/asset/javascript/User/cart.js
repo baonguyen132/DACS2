@@ -17,7 +17,7 @@ function load() {
         window.onload = renderUI(result);
     };
 
-    xhttp.open("GET", "http://127.0.0.1:8000/api/cart");
+    xhttp.open("GET", "/api/cart");
     xhttp.send();
 }
 
@@ -103,14 +103,14 @@ function updateTotalItem(arr) {
 
 // Remove item trong cart
 function removeItem(id) {
-    thttp = "http://127.0.0.1:8000/api/cart/delete/" + id;
+    thttp = "/api/cart/delete/" + id;
     $.get(thttp);
     load();
 }
 
 // Thay đổi số lượng sản phẩm
 function changeTotalProduct(id, e) {
-    thttp = "http://127.0.0.1:8000/api/cart/edit/" + id + "-" + e.target.value;
+    thttp = "/api/cart/edit/" + id + "-" + e.target.value;
     console.log(thttp);
     $.get(thttp);
     load();

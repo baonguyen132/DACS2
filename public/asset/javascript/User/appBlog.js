@@ -4,10 +4,10 @@ $(document).ready(function () {
     var numCards = 0;
     var totalPages = 0;
 
-    var link = "http://localhost/duanBWD1/";
+    var link = "/";
 
     var xmlhttp = new XMLHttpRequest();
-    var url = "http://127.0.0.1:8000/api/dataBlog/";
+    var url = "/api/dataBlog/";
 
     xmlhttp.onreadystatechange = function () {
         if (this.readyState == 4 && this.status == 200) {

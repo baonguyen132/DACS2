@@ -184,7 +184,7 @@ function load_battery(list_number_battery){
         }
     };
     
-    xhttp.open("GET", "http://127.0.0.1:8000/api/battery");
+    xhttp.open("GET", "/api/battery");
     xhttp.send();
 }
 
@@ -196,7 +196,7 @@ function addCart() {
         id = element.name.split("_")[1]
         
         if (count != 0) {
-            $thttp = "http://127.0.0.1:8000/api/cart/add/" + id + "-" + count;
+            $thttp = "/api/cart/add/" + id + "-" + count;
             $.get($thttp, function (data, status) {
                 if (data == "fail") {
                     condition = false 

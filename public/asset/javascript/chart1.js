@@ -33,5 +33,5 @@ xhttp.onload = function () {
     });
 };
 
-xhttp.open("GET", "http://127.0.0.1:8000/api/chart-1");
+xhttp.open("GET", "/api/chart-1");
 xhttp.send();

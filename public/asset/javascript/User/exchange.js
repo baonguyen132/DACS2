@@ -18,7 +18,7 @@ const exchange = (id) => {
         conditionExchange = false;
 
         setTimeout(() => {
-            http = "http://127.0.0.1:8000/exchange/voucher" + id;
+            http = "/exchange/voucher" + id;
             $.get(http, function (data, status) {
                 conditionExchange = true;
 
