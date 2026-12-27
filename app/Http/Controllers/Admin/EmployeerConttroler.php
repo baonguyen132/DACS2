@@ -33,7 +33,7 @@ class EmployeerConttroler extends Controller
         }
 
         $user = Auth::user();
-        return view("admin.main.layout.register", compact("page", "data", "user", "detail"));
+        return view("Admin.Main.layout.Register", compact("page", "data", "user", "detail"));
     }
 
     /**
@@ -45,7 +45,7 @@ class EmployeerConttroler extends Controller
     {
         $page = "create";
         $user = Auth::user();
-        return view("admin.main.layout.register", compact("page", "user"));
+        return view("Admin.Main.layout.Register", compact("page", "user"));
 
 
     }
@@ -113,7 +113,7 @@ class EmployeerConttroler extends Controller
                     $user = Auth::user();
 
                     $page = "show";
-                    return view("admin.main.layout.register", compact("page", "employee", "user", "detail"));
+                    return view("Admin.Main.layout.Register", compact("page", "employee", "user", "detail"));
                 } else {
                     return redirect(route("register.index", ["detail" => "unconfirmed"]));
                 }

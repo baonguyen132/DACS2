@@ -17,7 +17,7 @@ class SignUpController extends Controller
     }
     public function index()
     {
-        return view("loginsignup.layout.signup", ["title" => "Sign Up"]);
+        return view("LoginSignUp.layout.signup", ["title" => "Sign Up"]);
     }
     public function signUp(SignUpRequest $request)
     {

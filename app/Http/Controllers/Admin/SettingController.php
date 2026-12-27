@@ -47,7 +47,7 @@ class SettingController extends Controller
             $citizen_identification_back = NULL;
         }
 
-        return view("admin.main.layout.setting", compact("user", "link_avata", "link_page", "upload_card_image", "citizen_identification_front", "citizen_identification_back"));
+        return view("Admin.Main.layout.Setting", compact("user", "link_avata", "link_page", "upload_card_image", "citizen_identification_front", "citizen_identification_back"));
     }
 
     public function uploadAvataPage(Request $request)

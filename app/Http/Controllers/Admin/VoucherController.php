@@ -42,7 +42,7 @@ class VoucherController extends Controller
 
         $dataBranch = VoucherBranch::all();
 
-        return view("admin.main.layout.voucher", compact("page", "user", "dataBattery", "dataBranch", "pageVoucher", "count"));
+        return view("Admin.Main.layout.Voucher", compact("page", "user", "dataBattery", "dataBranch", "pageVoucher", "count"));
     }
 
     public function createVoucher()
@@ -50,7 +50,7 @@ class VoucherController extends Controller
         $page = "createVoucher";
         $user = Auth::user();
         $data = VoucherBranch::all();
-        return view("admin.main.layout.voucher", compact("page", "user", "data"));
+        return view("Admin.Main.layout.Voucher", compact("page", "user", "data"));
     }
 
     public function storeVoucher(VoucherRequest $request)

@@ -34,7 +34,7 @@ class BranchController extends Controller
             ->get();
 
 
-        return view("admin.main.layout.voucher", compact("page", "user", "data"));
+        return view("Admin.Main.layout.Voucher", compact("page", "user", "data"));
     }
 
     public function createBranch()
@@ -42,7 +42,7 @@ class BranchController extends Controller
 
         $page = "createBranch";
         $user = Auth::user();
-        return view("admin.main.layout.voucher", compact("page", "user"));
+        return view("Admin.Main.layout.Voucher", compact("page", "user"));
     }
     public function storeBranch(Request $request)
     {
@@ -61,7 +61,7 @@ class BranchController extends Controller
         $page = "editBranch";
         $user = Auth::user();
         $branch = VoucherBranch::where("id", "=", $id)->get();
-        return view("admin.main.layout.voucher", compact("page", "user", "branch"));
+        return view("Admin.Main.layout.Voucher", compact("page", "user", "branch"));
     }
 
     public function updateBranch(Request $request, $id)

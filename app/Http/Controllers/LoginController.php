@@ -108,7 +108,7 @@ class LoginController extends Controller
 
     function updateInformation()
     {
-        return view("loginsignup.layout.updateInformation", ["title" => "Sign Up"]);
+        return view("LoginSignUp.layout.updateInformation", ["title" => "Sign Up"]);
     }
     function storeInformation(UpdateInformationRequest $request)
     {

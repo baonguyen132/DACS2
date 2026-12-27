@@ -21,7 +21,7 @@ class BatteryController extends Controller
     {
         $page = "index";
         $user = Auth::user();
-        return view("admin.main.layout.battery", compact("page", "user"));
+        return view("Admin.Main.layout.Battery", compact("page", "user"));
     }
 
     /**
@@ -34,7 +34,7 @@ class BatteryController extends Controller
         //
         $page = "create";
         $user = Auth::user();
-        return view("admin.main.layout.battery", compact("page", "user"));
+        return view("Admin.Main.layout.Battery", compact("page", "user"));
     }
 
     /**
