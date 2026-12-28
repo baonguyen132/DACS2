@@ -15,6 +15,11 @@ if [ -z "$APP_KEY" ] && [ -f .env ] && ! grep -q "^APP_KEY=base64:" .env; then
     php artisan key:generate --force
 fi
 
+# Configure nginx listen port for Render (${PORT:-10000})
+if [ -f /etc/nginx/conf.d/render.conf.template ]; then
+    sed "s/__PORT__/${PORT:-10000}/g" /etc/nginx/conf.d/render.conf.template > /etc/nginx/conf.d/default.conf
+fi
+
 php artisan config:clear >/dev/null 2>&1 || true
 
 mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache 2>/dev/null || true
