@@ -52,7 +52,7 @@ class LoginController extends Controller
     }
     function loginGmailCallback()
     {
-        $userPovider = Socialite::driver('google')->user();
+        $userPovider = Socialite::driver('google')->stateless()->user();
 
         $user = User::where("email", "=", $userPovider->getEmail())->first();
 
