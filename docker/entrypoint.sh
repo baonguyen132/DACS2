@@ -21,4 +21,15 @@ mkdir -p storage/framework/cache storage/framework/sessions storage/framework/vi
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 chmod -R ug+rwx storage bootstrap/cache 2>/dev/null || true
 
+# Tự động chạy migration & seed cho MySQL ngoài khi deploy lên Render
+if [ -n "$DB_HOST" ] && [ "$AUTO_MIGRATE" != "false" ]; then
+    echo "Running database migrations..."
+    php artisan migrate --force || echo "Warning: php artisan migrate failed (check DB_* env vars)."
+
+    if [ "$RUN_SEED" = "true" ]; then
+        echo "RUN_SEED=true detected, seeding Green Point data..."
+        php artisan db:seed --force || echo "Warning: php artisan db:seed failed."
+    fi
+fi
+
 exec "$@"

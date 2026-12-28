@@ -26,6 +26,14 @@
         </li>
         <ul class="menu-links">
           <li class="nav-links">
+            <a href="{{route("gp.admin.dashboard")}}">
+              <i class='bx bx-leaf icon'></i>
+              <span class="text nav-text">
+                  GREEN POINT
+              </span>
+            </a>
+          </li>
+          <li class="nav-links">
             <a href="{{route("admin.index")}}">
               <i class='bx bx-home-alt icon'></i>
               <span class="text nav-text">

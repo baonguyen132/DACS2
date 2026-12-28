@@ -1,60 +1,86 @@
-@extends('User.format')
-
-@section('head')
-    <link rel="stylesheet" href="{{asset("asset/css/User/Nav.css")}}">
-    <link rel="stylesheet" href="{{asset("asset/css/User/Home/responsive.css")}}" />
-    <link rel="stylesheet" href="{{asset("asset/css/User/menu.css")}}">
-    <link rel="stylesheet" href="{{asset("asset/css/User/Information/information.css")}}">
-
-    <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
-@endsection
-
+@extends('GreenPoint.layout')
 
 @section('content')
+@php
+    $initials = mb_strtoupper(mb_substr($user->name, 0, 1));
+@endphp
 
-    @include('User.layout.include.menu')
-    <div class="row confirm">
-        <div class="form col-xl-4 col-lg-5 col-md-5 col-sm-12">
-            @include('User.layout.include.infor')
-        </div>
-        <div class = "listcart col-xl-7 col-lg-7 col-md-7 col-sm-12">
-            <h3 class="mb-3">Chỉnh sửa thông tin</h3>
-            <form action="{{route("information.update")}}"  method="POST">
-                <div class="form-floating mb-3">
-                    <input type="text" name="fname" placeholder="Họ tên" required value="{{$user->name}}" id="fname" class="form-control">
-                    <label for="fname">Họ tên</label>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="gp-card text-center">
+            <div class="gp-avatar gp-avatar-lg mx-auto mb-3">{{ $initials }}</div>
+            <h4 class="fw-bold mb-1">{{ $user->name }}</h4>
+            <p class="text-muted small mb-2">
+                {{ $user->roleLabel() }}
+                @if($user->class_name) · Lớp <strong>{{ $user->class_name }}</strong> @endif
+            </p>
+            @if($user->student_code)
+                <span class="gp-badge gp-badge-green mb-3">Mã HS: {{ $user->student_code }}</span>
+            @endif
 
-                </div>
-                <div class="form-floating mb-3">
-                    <input type="date" name="dob" placeholder="Ngày sinh" required value="{{$user->dob}}" class="form-control" id="dob">
-                    <label for="dob">Ngày sinh</label>
-                </div>
-                <div class="form-floating mb-3">
-                    <input type="text" name="pob" placeholder="Ngày sinh" required value="{{$user->pob}}" class="form-control" id="pob">
-                    <label for="pob">Nơi sinh</label>
-                </div>
-                <div class="form-floating mb-3">
-                    <div class="row gender">
-                        <h4 class="mb-3">Giới tính</h4>
-                        <div class="" style="float: left;">
-                            <label for="male">Nam</label>
-                            <input type="radio" name="gender_information" @if ($user->gender == "Male") checked @endif  value="Male" required id="male" >
-                            <label for="female">Nữ</label>
-                            <input type="radio" name="gender_information"  @if ($user->gender == "Female") checked @endif  value="Female" required id="female" >
-                        </div>
+            <div class="p-3 rounded-4 mt-2 mb-3" style="background:var(--gp-primary-soft);">
+                <div class="small text-muted fw-semibold">Điểm Green Point hiện có</div>
+                <div class="fs-2 fw-bold text-success">{{ number_format($user->point) }} GP</div>
+            </div>
+
+            <div class="row g-2 small">
+                <div class="col-6">
+                    <div class="p-2 rounded-3 bg-light">
+                        <div class="text-muted">Pin đã nộp</div>
+                        <div class="fw-bold text-dark fs-6">{{ number_format($user->total_batteries ?? 0) }}</div>
                     </div>
                 </div>
-                <div class="form-floating mb-3">
-                    <input type="text" name="address" placeholder="Ngày sinh" required value="{{$user->address}}" class="form-control" id="address">
-                    <label for="address">Địa chỉ</label>
+                <div class="col-6">
+                    <div class="p-2 rounded-3 bg-light">
+                        <div class="text-muted">Điểm Quiz</div>
+                        <div class="fw-bold text-warning fs-6">{{ number_format($user->quiz_points ?? 0) }}</div>
+                    </div>
                 </div>
-                @csrf
-                <button type="submit" class="update">Cập nhật</button>
-
-
-            </form>
+            </div>
         </div>
-
     </div>
 
+    <div class="col-lg-8">
+        <div class="gp-card">
+            <h5 class="fw-bold mb-4"><i class="bx bx-user-circle text-success me-1"></i> Cập nhật thông tin cá nhân</h5>
+            <form action="{{ route('information.update') }}" method="POST">
+                @csrf
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="fname" class="form-label small fw-semibold">Họ và tên</label>
+                        <input type="text" name="fname" required value="{{ $user->name }}" id="fname" class="form-control rounded-3 py-2">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="dob" class="form-label small fw-semibold">Ngày sinh</label>
+                        <input type="date" name="dob" required value="{{ $user->dob }}" class="form-control rounded-3 py-2" id="dob">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="pob" class="form-label small fw-semibold">Nơi sinh</label>
+                        <input type="text" name="pob" required value="{{ $user->pob }}" class="form-control rounded-3 py-2" id="pob">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold d-block">Giới tính</label>
+                        <div class="d-flex gap-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="gender_information" @if($user->gender == 'Male') checked @endif value="Male" required id="male">
+                                <label class="form-check-label" for="male">Nam</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="gender_information" @if($user->gender == 'Female') checked @endif value="Female" required id="female">
+                                <label class="form-check-label" for="female">Nữ</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label for="address" class="form-label small fw-semibold">Địa chỉ</label>
+                        <input type="text" name="address" required value="{{ $user->address }}" class="form-control rounded-3 py-2" id="address">
+                    </div>
+                </div>
+                <div class="mt-4 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-gp px-4"><i class="bx bx-save me-1"></i> Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection

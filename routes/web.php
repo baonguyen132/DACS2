@@ -6,6 +6,11 @@ use App\Http\Controllers\Admin\EmployeerConttroler;
 use App\Http\Controllers\Admin\HistoryController;
 use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\API\ApiCartController;
+use App\Http\Controllers\GreenPoint\AdminGreenPointController;
+use App\Http\Controllers\GreenPoint\CollectionController;
+use App\Http\Controllers\GreenPoint\LeaderboardController;
+use App\Http\Controllers\GreenPoint\QuizController;
+use App\Http\Controllers\GreenPoint\RewardController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\VoucherController;
@@ -175,4 +180,56 @@ Route::prefix("api/cart")->group(function () {
     Route::get('/edit/{id}-{count}', [ApiCartController::class, "editCart"])->name("api.editCart");
     Route::get('/delete/{id}', [ApiCartController::class, "deleteCart"])->name("api.deleteCart");
     Route::get('/add/{id}-{count}', [ApiCartController::class, "addCart"])->name("api.addCart");
+});
+
+/*
+|--------------------------------------------------------------------------
+| GREEN POINT v1.0 – Tích pin xanh, nhận đặc quyền thật
+|--------------------------------------------------------------------------
+*/
+Route::get('/thu-gom', [CollectionController::class, 'index'])->name('collection.index');
+Route::get('/xep-hang', [LeaderboardController::class, 'index'])->name('leaderboard.index');
+
+Route::prefix('green-quiz')->group(function () {
+    Route::get('/', [QuizController::class, 'index'])->name('quiz.index');
+    Route::post('/start', [QuizController::class, 'start'])->middleware('auth')->name('quiz.start');
+    Route::get('/play', [QuizController::class, 'start'])->middleware('auth')->name('quiz.play');
+    Route::post('/submit/{attempt}', [QuizController::class, 'submit'])->middleware('auth')->name('quiz.submit');
+    Route::get('/result/{attempt}', [QuizController::class, 'result'])->middleware('auth')->name('quiz.result');
+});
+
+Route::prefix('doi-thuong')->group(function () {
+    Route::get('/', [RewardController::class, 'index'])->name('rewards.index');
+    Route::post('/request/{reward}', [RewardController::class, 'requestReward'])->middleware('auth')->name('rewards.request');
+    Route::post('/cancel/{redemption}', [RewardController::class, 'cancel'])->middleware('auth')->name('rewards.cancel');
+});
+
+Route::prefix('/admin/green-point')->middleware(['auth', 'status'])->name('gp.admin.')->group(function () {
+    Route::get('/', [AdminGreenPointController::class, 'dashboard'])->name('dashboard');
+
+    Route::get('/thu-gom', [AdminGreenPointController::class, 'collections'])->name('collections');
+    Route::post('/thu-gom', [AdminGreenPointController::class, 'storeCollection'])->name('collections.store');
+    Route::post('/thu-gom/{transaction}/confirm', [AdminGreenPointController::class, 'confirmCollection'])->name('collections.confirm');
+    Route::post('/thu-gom/{transaction}/reject', [AdminGreenPointController::class, 'rejectCollection'])->name('collections.reject');
+    Route::post('/thu-gom/{transaction}/revoke', [AdminGreenPointController::class, 'revokeCollection'])->name('collections.revoke');
+
+    Route::get('/quiz', [AdminGreenPointController::class, 'quiz'])->name('quiz');
+    Route::post('/quiz/questions', [AdminGreenPointController::class, 'storeQuestion'])->name('quiz.questions.store');
+    Route::delete('/quiz/questions/{question}', [AdminGreenPointController::class, 'deleteQuestion'])->name('quiz.questions.delete');
+    Route::post('/quiz/weeks', [AdminGreenPointController::class, 'createQuizWeek'])->name('quiz.weeks.store');
+    Route::post('/quiz/weeks/{week}/toggle', [AdminGreenPointController::class, 'toggleQuizWeek'])->name('quiz.weeks.toggle');
+    Route::post('/quiz/attempts/{attempt}/retake', [AdminGreenPointController::class, 'grantRetake'])->name('quiz.attempts.retake');
+
+    Route::get('/doi-thuong', [AdminGreenPointController::class, 'rewards'])->name('rewards');
+    Route::post('/doi-thuong', [AdminGreenPointController::class, 'storeReward'])->name('rewards.store');
+    Route::post('/doi-thuong/{redemption}/approve', [AdminGreenPointController::class, 'approveRedemption'])->name('rewards.approve');
+    Route::post('/doi-thuong/{redemption}/deliver', [AdminGreenPointController::class, 'deliverRedemption'])->name('rewards.deliver');
+    Route::post('/doi-thuong/{redemption}/reject', [AdminGreenPointController::class, 'rejectRedemption'])->name('rewards.reject');
+
+    Route::get('/thi-dua', [AdminGreenPointController::class, 'emulation'])->name('emulation');
+    Route::post('/thi-dua/class', [AdminGreenPointController::class, 'awardClass'])->name('emulation.class');
+    Route::post('/thi-dua/student', [AdminGreenPointController::class, 'awardStudentActivity'])->name('emulation.student');
+    Route::post('/thi-dua/lock-week', [AdminGreenPointController::class, 'lockWeek'])->name('emulation.lock');
+
+    Route::get('/nhat-ky', [AdminGreenPointController::class, 'audit'])->name('audit');
 });
