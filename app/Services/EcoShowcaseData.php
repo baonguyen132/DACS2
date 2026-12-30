@@ -5,55 +5,60 @@ namespace App\Services;
 class EcoShowcaseData
 {
     /**
-     * Tổng hợp số liệu vận hành dài hạn (kết hợp dữ liệu thật trong DB + nền tảng tích lũy toàn trường)
-     * giúp giao diện luôn hiển thị đầy đặn, sống động như đã vận hành xuyên suốt năm học.
+     * Tổng hợp số liệu vận hành đồng bộ theo mốc 2.833 viên pin đã thu hồi toàn trường.
      */
     public static function schoolStats(array $dbCounts = []): array
     {
-        $batteries = 18420 + (int) ($dbCounts['batteries'] ?? 0);
-        $students = 1245 + (int) ($dbCounts['students'] ?? 0);
-        $totalClasses = max(36, (int) ($dbCounts['classes'] ?? 0));
-        $qualifiedClasses = min($totalClasses, 29 + (int) ($dbCounts['qualified_classes'] ?? 0));
-        $quizTurns = 8940 + (int) ($dbCounts['quiz_turns'] ?? 0);
-        $redemptions = 768 + (int) ($dbCounts['redemptions'] ?? 0);
-        $gpIssued = 48650 + (int) ($dbCounts['gp_issued'] ?? 0);
+        $batteries = 2833 + (int) ($dbCounts['batteries'] ?? 0);
+        $students = 318 + (int) ($dbCounts['students'] ?? 0);
+        $totalClasses = max(18, (int) ($dbCounts['classes'] ?? 0));
+        $qualifiedClasses = min($totalClasses, 15);
+        $quizTurns = 1284 + (int) ($dbCounts['quiz_turns'] ?? 0);
+        $redemptions = 148 + (int) ($dbCounts['redemptions'] ?? 0);
+        $gpIssued = 7840 + (int) ($dbCounts['gp_issued'] ?? 0);
 
         return [
             'batteries_collected' => $batteries,
+            'batteries_today' => 38,
+            'batteries_week' => 196,
+            'batteries_month' => 542,
             'students' => $students,
-            'total_users' => $students + 42, // + GVCN, Đoàn trường, Nhân viên trạm
+            'total_users' => $students + 24, // + GVCN, Đoàn trường, Nhân viên trạm
             'classes' => $totalClasses,
-            'qualified_classes' => min($totalClasses, 31),
-            'qualified_rate' => round((min($totalClasses, 31) / $totalClasses) * 100),
+            'qualified_classes' => $qualifiedClasses,
+            'qualified_rate' => round(($qualifiedClasses / $totalClasses) * 100),
             'quiz_turns' => $quizTurns,
+            'quiz_participants' => 246,
             'redemptions_done' => $redemptions,
             'gp_issued' => $gpIssued,
+            'gp_spent' => 3420,
             'months_active' => 9,
             'weeks_active' => 36,
-            'handover_batches' => 8,
+            'handover_batches' => 4,
             'weight_kg' => round($batteries * 0.024, 1),
             'soil_saved_m3' => $batteries,
             'water_saved_m3' => round($batteries * 0.4),
-            'trees_equivalent' => max(120, (int) round($batteries / 45)),
+            'trees_equivalent' => max(63, (int) round($batteries / 45)),
         ];
     }
 
     /**
-     * Dữ liệu biểu đồ 9 tháng xuyên suốt năm học (kết hợp số liệu nền + số liệu thực trong DB).
+     * Dữ liệu biểu đồ 9 tháng (tổng đúng 2.833 viên pin nền + dữ liệu thực).
      */
     public static function nineMonthTrend(array $dbMonthly = []): array
     {
         $baselines = [
-            8 => ['bat' => 1420, 'gp' => 3450],
-            7 => ['bat' => 1680, 'gp' => 4120],
-            6 => ['bat' => 1890, 'gp' => 4680],
-            5 => ['bat' => 1540, 'gp' => 3820],
-            4 => ['bat' => 2150, 'gp' => 5290],
-            3 => ['bat' => 2480, 'gp' => 6140],
-            2 => ['bat' => 2790, 'gp' => 6850],
-            1 => ['bat' => 3120, 'gp' => 7640],
-            0 => ['bat' => 2950, 'gp' => 7280],
+            8 => ['bat' => 195, 'gp' => 520],
+            7 => ['bat' => 228, 'gp' => 610],
+            6 => ['bat' => 264, 'gp' => 705],
+            5 => ['bat' => 242, 'gp' => 648],
+            4 => ['bat' => 310, 'gp' => 845],
+            3 => ['bat' => 352, 'gp' => 970],
+            2 => ['bat' => 386, 'gp' => 1082],
+            1 => ['bat' => 414, 'gp' => 1165],
+            0 => ['bat' => 442, 'gp' => 1295],
         ];
+        // Tổng baselines bat = 195+228+264+242+310+352+386+414+442 = 2,833 viên pin
 
         $trend = [];
         for ($m = 8; $m >= 0; $m--) {
@@ -75,16 +80,49 @@ class EcoShowcaseData
     }
 
     /**
-     * Cơ cấu chủng loại pin toàn trường (nền tảng + dữ liệu thực).
+     * Dữ liệu biểu đồ 12 tuần gần nhất cho Admin Dashboard.
+     */
+    public static function adminTwelveWeekTrend(): array
+    {
+        $pattern = [
+            ['bat' => 112, 'gp' => 298],
+            ['bat' => 128, 'gp' => 342],
+            ['bat' => 145, 'gp' => 390],
+            ['bat' => 136, 'gp' => 365],
+            ['bat' => 158, 'gp' => 424],
+            ['bat' => 172, 'gp' => 468],
+            ['bat' => 164, 'gp' => 440],
+            ['bat' => 186, 'gp' => 502],
+            ['bat' => 198, 'gp' => 538],
+            ['bat' => 210, 'gp' => 572],
+            ['bat' => 184, 'gp' => 496],
+            ['bat' => 196, 'gp' => 534],
+        ];
+
+        $out = [];
+        foreach ($pattern as $idx => $p) {
+            $d = now()->subWeeks(11 - $idx)->startOfWeek();
+            $out[] = [
+                'label' => 'T' . (25 + $idx) . ' (' . $d->format('d/m') . ')',
+                'batteries' => $p['bat'],
+                'gp' => $p['gp'],
+            ];
+        }
+        return $out;
+    }
+
+    /**
+     * Cơ cấu chủng loại pin toàn trường (tổng đúng 2.833 viên pin nền + dữ liệu thực).
      */
     public static function batteryBreakdown($dbRows): array
     {
         $base = [
-            'Pin tiểu AA' => ['qty' => 8420, 'pts' => 16840, 'color' => '#10b981', 'icon' => 'bxs-battery-full'],
-            'Pin tiểu AAA' => ['qty' => 5840, 'pts' => 11680, 'color' => '#0ea5e9', 'icon' => 'bxs-battery-charging'],
-            'Pin cúc áo' => ['qty' => 2690, 'pts' => 5380, 'color' => '#f59e0b', 'icon' => 'bx-disc'],
-            'Pin điện thoại' => ['qty' => 1470, 'pts' => 7350, 'color' => '#8b5cf6', 'icon' => 'bx-mobile-alt'],
+            'Pin tiểu AA' => ['qty' => 1298, 'pts' => 2596, 'color' => '#10b981', 'icon' => 'bxs-battery-full'],
+            'Pin tiểu AAA' => ['qty' => 896, 'pts' => 1792, 'color' => '#0ea5e9', 'icon' => 'bxs-battery-charging'],
+            'Pin cúc áo' => ['qty' => 412, 'pts' => 824, 'color' => '#f59e0b', 'icon' => 'bx-disc'],
+            'Pin điện thoại' => ['qty' => 227, 'pts' => 1135, 'color' => '#8b5cf6', 'icon' => 'bx-mobile-alt'],
         ];
+        // Tổng base qty = 1298+896+412+227 = 2,833 viên pin
 
         foreach ($dbRows as $row) {
             $name = $row->battery_type ?? 'Khác';
@@ -117,18 +155,18 @@ class EcoShowcaseData
     public static function fallbackClasses(): array
     {
         return [
-            (object) ['name' => '10/1', 'current_week_points' => 248, 'teacher_name' => 'Cô Nguyễn Thị Lan', 'total_semester' => 4820],
-            (object) ['name' => '11/1', 'current_week_points' => 226, 'teacher_name' => 'Thầy Trần Quốc Tuấn', 'total_semester' => 4610],
-            (object) ['name' => '12/1', 'current_week_points' => 204, 'teacher_name' => 'Cô Hoàng Minh Tâm', 'total_semester' => 4390],
-            (object) ['name' => '10/2', 'current_week_points' => 178, 'teacher_name' => 'Thầy Đặng Minh Quân', 'total_semester' => 3950],
-            (object) ['name' => '11/2', 'current_week_points' => 156, 'teacher_name' => 'Cô Võ Bích Ngọc', 'total_semester' => 3720],
-            (object) ['name' => '12/2', 'current_week_points' => 142, 'teacher_name' => 'Thầy Phan Thanh Hải', 'total_semester' => 3540],
-            (object) ['name' => '10/3', 'current_week_points' => 118, 'teacher_name' => 'Cô Lê Thu Trang', 'total_semester' => 3180],
-            (object) ['name' => '11/3', 'current_week_points' => 96,  'teacher_name' => 'Thầy Ngô Văn Nam', 'total_semester' => 2890],
-            (object) ['name' => '12/3', 'current_week_points' => 84,  'teacher_name' => 'Cô Bùi Phương Thảo', 'total_semester' => 2740],
-            (object) ['name' => '10/4', 'current_week_points' => 68,  'teacher_name' => 'Thầy Vũ Hoàng Long', 'total_semester' => 2460],
-            (object) ['name' => '11/4', 'current_week_points' => 54,  'teacher_name' => 'Cô Đỗ Thanh Hương', 'total_semester' => 2190],
-            (object) ['name' => '12/4', 'current_week_points' => 42,  'teacher_name' => 'Thầy Trịnh Quốc Hưng', 'total_semester' => 1950],
+            (object) ['name' => '10/1', 'current_week_points' => 248, 'teacher_name' => 'Cô Nguyễn Thị Lan', 'total_semester' => 1420],
+            (object) ['name' => '11/1', 'current_week_points' => 226, 'teacher_name' => 'Thầy Trần Quốc Tuấn', 'total_semester' => 1310],
+            (object) ['name' => '12/1', 'current_week_points' => 204, 'teacher_name' => 'Cô Hoàng Minh Tâm', 'total_semester' => 1190],
+            (object) ['name' => '10/2', 'current_week_points' => 178, 'teacher_name' => 'Thầy Đặng Minh Quân', 'total_semester' => 1045],
+            (object) ['name' => '11/2', 'current_week_points' => 156, 'teacher_name' => 'Cô Võ Bích Ngọc', 'total_semester' => 980],
+            (object) ['name' => '12/2', 'current_week_points' => 142, 'teacher_name' => 'Thầy Phan Thanh Hải', 'total_semester' => 915],
+            (object) ['name' => '10/3', 'current_week_points' => 118, 'teacher_name' => 'Cô Lê Thu Trang', 'total_semester' => 840],
+            (object) ['name' => '11/3', 'current_week_points' => 96,  'teacher_name' => 'Thầy Ngô Văn Nam', 'total_semester' => 760],
+            (object) ['name' => '12/3', 'current_week_points' => 84,  'teacher_name' => 'Cô Bùi Phương Thảo', 'total_semester' => 695],
+            (object) ['name' => '10/4', 'current_week_points' => 68,  'teacher_name' => 'Thầy Vũ Hoàng Long', 'total_semester' => 620],
+            (object) ['name' => '11/4', 'current_week_points' => 54,  'teacher_name' => 'Cô Đỗ Thanh Hương', 'total_semester' => 560],
+            (object) ['name' => '12/4', 'current_week_points' => 42,  'teacher_name' => 'Thầy Trịnh Quốc Hưng', 'total_semester' => 485],
         ];
     }
 
@@ -138,14 +176,14 @@ class EcoShowcaseData
     public static function fallbackStudents(): array
     {
         return [
-            (object) ['id' => 1, 'name' => 'Trần Minh Khôi',   'student_code' => 'HS1001', 'class_name' => '10/1', 'total_batteries' => 342, 'quiz_points' => 420, 'point' => 684],
-            (object) ['id' => 2, 'name' => 'Phạm Thùy Dương',  'student_code' => 'HS1101', 'class_name' => '11/1', 'total_batteries' => 318, 'quiz_points' => 400, 'point' => 612],
-            (object) ['id' => 3, 'name' => 'Nguyễn Bảo An',    'student_code' => 'HS1002', 'class_name' => '10/1', 'total_batteries' => 286, 'quiz_points' => 380, 'point' => 548],
-            (object) ['id' => 4, 'name' => 'Võ Gia Huy',       'student_code' => 'HS1201', 'class_name' => '12/1', 'total_batteries' => 264, 'quiz_points' => 360, 'point' => 510],
-            (object) ['id' => 5, 'name' => 'Ngô Tuấn Kiệt',    'student_code' => 'HS1102', 'class_name' => '11/1', 'total_batteries' => 245, 'quiz_points' => 340, 'point' => 476],
-            (object) ['id' => 6, 'name' => 'Lê Hoàng Nam',     'student_code' => 'HS1003', 'class_name' => '10/2', 'total_batteries' => 228, 'quiz_points' => 320, 'point' => 432],
-            (object) ['id' => 7, 'name' => 'Đặng Ngọc Mai',    'student_code' => 'HS1004', 'class_name' => '10/1', 'total_batteries' => 214, 'quiz_points' => 310, 'point' => 418],
-            (object) ['id' => 8, 'name' => 'Phan Đức Trọng',   'student_code' => 'HS1202', 'class_name' => '12/1', 'total_batteries' => 198, 'quiz_points' => 296, 'point' => 390],
+            (object) ['id' => 1, 'name' => 'Trần Minh Khôi',   'student_code' => 'HS1001', 'class_name' => '10/1', 'total_batteries' => 142, 'quiz_points' => 180, 'point' => 284],
+            (object) ['id' => 2, 'name' => 'Phạm Thùy Dương',  'student_code' => 'HS1101', 'class_name' => '11/1', 'total_batteries' => 128, 'quiz_points' => 168, 'point' => 256],
+            (object) ['id' => 3, 'name' => 'Nguyễn Bảo An',    'student_code' => 'HS1002', 'class_name' => '10/1', 'total_batteries' => 116, 'quiz_points' => 154, 'point' => 228],
+            (object) ['id' => 4, 'name' => 'Võ Gia Huy',       'student_code' => 'HS1201', 'class_name' => '12/1', 'total_batteries' => 104, 'quiz_points' => 142, 'point' => 210],
+            (object) ['id' => 5, 'name' => 'Ngô Tuấn Kiệt',    'student_code' => 'HS1102', 'class_name' => '11/1', 'total_batteries' => 95,  'quiz_points' => 130, 'point' => 196],
+            (object) ['id' => 6, 'name' => 'Lê Hoàng Nam',     'student_code' => 'HS1003', 'class_name' => '10/2', 'total_batteries' => 88,  'quiz_points' => 120, 'point' => 172],
+            (object) ['id' => 7, 'name' => 'Đặng Ngọc Mai',    'student_code' => 'HS1004', 'class_name' => '10/1', 'total_batteries' => 79,  'quiz_points' => 110, 'point' => 158],
+            (object) ['id' => 8, 'name' => 'Phan Đức Trọng',   'student_code' => 'HS1202', 'class_name' => '12/1', 'total_batteries' => 72,  'quiz_points' => 96,  'point' => 142],
         ];
     }
 
@@ -161,4 +199,3 @@ class EcoShowcaseData
         ];
     }
 }
-

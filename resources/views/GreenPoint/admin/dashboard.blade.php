@@ -3,9 +3,9 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <span class="gp-badge gp-badge-green mb-1"><i class="bx bxs-bolt"></i> Vận hành 5 tháng (22 tuần Học kỳ Xanh)</span>
+            <span class="gp-badge gp-badge-green mb-1"><i class="bx bxs-bolt"></i> Vận hành 9 tháng (36 tuần Học kỳ Xanh)</span>
             <h4 class="fw-bold mb-0">Báo cáo điều hành GREEN POINT</h4>
-            <div class="small text-muted">Kỳ thi đua hiện tại: {{ $weekKey }} · Đã bàn giao 3 đợt pin cho đơn vị xử lý chất thải nguy hại</div>
+            <div class="small text-muted">Kỳ thi đua hiện tại: {{ $weekKey }} · Đã bàn giao 4 đợt pin (2.833 viên) cho đơn vị xử lý chất thải nguy hại</div>
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <a href="{{ route('gp.admin.collections') }}" class="btn btn-gp btn-sm">
@@ -116,10 +116,13 @@
                         </thead>
                         <tbody>
                             @foreach($topStudents as $st)
+                                @php
+                                    $stBg = method_exists($st, 'avatarColor') ? $st->avatarColor() : 'linear-gradient(135deg,#10b981,#047857)';
+                                @endphp
                                 <tr>
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
-                                            <span class="gp-avatar gp-avatar-sm" style="background:{{ $st->avatarColor() }};">{{ mb_strtoupper(mb_substr($st->name, 0, 1)) }}</span>
+                                            <span class="gp-avatar gp-avatar-sm" style="background:{{ $stBg }};">{{ mb_strtoupper(mb_substr($st->name, 0, 1)) }}</span>
                                             <span class="fw-semibold">{{ $st->name }}</span>
                                         </div>
                                     </td>

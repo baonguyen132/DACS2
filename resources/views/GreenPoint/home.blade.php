@@ -269,7 +269,7 @@
                     </div>
                     <div class="text-end">
                         <div class="fw-bold text-success fs-5">{{ number_format($stats['batteries_collected']) }} viên</div>
-                        <div class="text-muted" style="font-size:.75rem;">Trung bình ~2.450 viên / tháng</div>
+                        <div class="text-muted" style="font-size:.75rem;">Trung bình ~315 viên / tháng</div>
                     </div>
                 </div>
 

@@ -9,7 +9,7 @@
                 </span>
                 <h1 class="fw-bold mb-2" style="color:var(--gp-forest);">Giao nộp & Theo dõi Pin cũ an toàn</h1>
                 <p class="text-muted mb-3">
-                    Mỗi viên pin hợp lệ được nhân viên xác nhận sẽ ghi điểm đồng thời vào <strong>Green Point cá nhân</strong> và <strong>Green Class tập thể lớp</strong>. Toàn trường đã thu hồi hơn <strong>18.400+ viên pin</strong> qua 8 đợt bàn giao an toàn!
+                    Mỗi viên pin hợp lệ được nhân viên xác nhận sẽ ghi điểm đồng thời vào <strong>Green Point cá nhân</strong> và <strong>Green Class tập thể lớp</strong>. Toàn trường đã thu hồi <strong>2.833 viên pin</strong> qua 4 đợt bàn giao an toàn!
                 </p>
                 @auth
                     <div class="d-flex flex-wrap gap-2">

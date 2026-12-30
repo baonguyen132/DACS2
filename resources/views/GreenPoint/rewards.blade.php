@@ -9,7 +9,7 @@
                 </span>
                 <h1 class="fw-bold mb-2" style="color:var(--gp-forest);">Đổi điểm Xanh – Nhận đặc quyền thật!</h1>
                 <p class="text-muted mb-3">
-                    Điểm Green Point chỉ bị trừ <strong>khi Đoàn trường phê duyệt</strong>. Đã có hơn <strong>768+ đặc quyền</strong> thư viện, giấy chứng nhận và chuyến trải nghiệm sinh thái được trao cho học sinh!
+                    Điểm Green Point chỉ bị trừ <strong>khi Đoàn trường phê duyệt</strong>. Đã có hơn <strong>148+ đặc quyền</strong> thư viện, giấy chứng nhận và chuyến trải nghiệm sinh thái được trao cho học sinh!
                 </p>
                 @auth
                     <div class="d-inline-flex align-items-center gap-3 p-2 px-3 rounded-4 bg-white border shadow-sm">

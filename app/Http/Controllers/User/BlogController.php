@@ -64,8 +64,8 @@ class BlogController extends Controller
                 'avatar_bg' => 'linear-gradient(135deg,#10b981,#047857)',
                 'time' => '2 ngày trước',
                 'tag' => 'Thông báo',
-                'title' => '🚀 Đã bàn giao đợt 8: Hơn 18.400 viên pin cũ rời trường an toàn!',
-                'body' => 'BCH Đoàn trường tuyên dương 31/36 chi đoàn đã đạt chuẩn thi đua Green Class. Toàn bộ pin thu gom tại Sảnh A và Thư viện đã được niêm phong bàn giao cho đơn vị xử lý chất thải nguy hại đúng quy chuẩn.',
+                'title' => '🚀 Đã bàn giao đợt 4: 2.833 viên pin cũ rời trường an toàn!',
+                'body' => 'BCH Đoàn trường tuyên dương 15/18 chi đoàn đã đạt chuẩn thi đua Green Class. Toàn bộ pin thu gom tại Sảnh A và Thư viện đã được niêm phong bàn giao cho đơn vị xử lý chất thải nguy hại đúng quy chuẩn.',
             ],
             (object) [
                 'author_name' => 'Trần Minh Khôi',
