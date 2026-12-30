@@ -1,47 +1,65 @@
 @extends('GreenPoint.layout')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
-        <div>
-            <span class="gp-badge gp-badge-green mb-2"><i class="bx bx-gift"></i> GREEN REWARDS – Đặc quyền xanh</span>
-            <h2 class="fw-bold mb-1">Đổi điểm nhận đặc quyền thực tế</h2>
-            <p class="text-muted mb-0">
-                Điểm chỉ bị trừ <strong>khi Đoàn trường phê duyệt</strong>. Không quy đổi thành tiền mặt.
-            </p>
-        </div>
-        @auth
-            <div class="gp-card py-2 px-4 d-flex align-items-center gap-3">
-                <div>
-                    <div class="small text-muted">Số dư khả dụng</div>
-                    <div class="fs-4 fw-bold text-success">{{ number_format($user->point) }} GP</div>
-                </div>
-                <i class="bx bxs-coin-stack fs-1 text-success opacity-75"></i>
+    <div class="gp-hero mb-4" style="background: linear-gradient(130deg, #064e3b 0%, #059669 40%, #7c3aed 85%, #db2777 100%);">
+        <div class="row g-4 align-items-center position-relative" style="z-index:1;">
+            <div class="col-lg-8">
+                <span class="badge bg-white text-dark fw-bold rounded-pill px-3 py-2 mb-3">
+                    <i class="bx bxs-gift text-danger me-1"></i> GREEN REWARDS – Đặc quyền thật trong trường học
+                </span>
+                <h1 class="fw-bold mb-2">Đổi điểm Xanh – Nhận đặc quyền thật!</h1>
+                <p class="opacity-90 mb-0">
+                    Điểm Green Point chỉ bị trừ <strong>khi Đoàn trường phê duyệt</strong>. Nếu từ chối hoặc hủy trước khi duyệt, bạn không mất điểm.
+                </p>
             </div>
-        @endauth
+            <div class="col-lg-4 text-lg-end">
+                @auth
+                    <div class="gp-hero-balance d-inline-block text-start">
+                        <div class="small text-uppercase opacity-85">Ví điểm của bạn</div>
+                        <div class="fs-2 fw-bold text-warning">{{ number_format($user->point) }} GP</div>
+                        <div class="small opacity-85">Đã dùng đổi thưởng: {{ number_format($user->spent_points) }} GP</div>
+                    </div>
+                @else
+                    <a href="{{ route('login.get') }}" class="btn btn-warning fw-bold rounded-3 px-4 py-2 shadow">Đăng nhập để đổi quà</a>
+                @endauth
+            </div>
+        </div>
     </div>
 
-    <div class="row g-3 mb-5">
-        @foreach($rewards as $rw)
+    <div class="row g-4 mb-5">
+        @foreach($rewards as $idx => $rw)
             @php
                 $canAfford = Auth::check() && Auth::user()->point >= $rw->points_required;
                 $available = $rw->isAvailable();
+                $claimed = max(0, $rw->quantity - $rw->remaining);
+                $claimPct = $rw->quantity > 0 ? min(100, (int) round(($claimed / $rw->quantity) * 100)) : 0;
             @endphp
             <div class="col-md-6 col-lg-4 col-xl-3">
                 <div class="gp-card gp-card-hover h-100 d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-start mb-3">
-                        <span class="gp-icon-box {{ $available ? 'gp-icon-green' : 'gp-icon-red' }}">
-                            <i class="bx {{ $rw->icon }}"></i>
+                    <div class="gp-reward-banner gp-reward-theme-{{ $idx % 4 }}">
+                        <span class="fs-2 lh-1"><i class="bx {{ $rw->icon }}"></i></span>
+                        <span class="badge bg-white text-dark fs-6 fw-bold rounded-pill px-3 py-2 shadow-sm">
+                            {{ $rw->points_required }} GP
                         </span>
-                        <span class="gp-badge gp-badge-green fs-6">{{ $rw->points_required }} GP</span>
                     </div>
+
                     <h6 class="fw-bold mb-2">{{ $rw->name }}</h6>
                     <p class="small text-muted flex-grow-1 mb-3">{{ $rw->description }}</p>
 
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-muted">Đã đổi: <strong>{{ $claimed }}</strong> suất</span>
+                            <span class="fw-semibold text-success">Còn {{ $rw->remaining }}/{{ $rw->quantity }}</span>
+                        </div>
+                        <div class="gp-progress" style="height:7px;">
+                            <div class="gp-progress-bar gp-progress-bar-amber" style="width:{{ $claimPct }}%;"></div>
+                        </div>
+                    </div>
+
                     <div class="small border-top pt-2 mb-3 text-muted d-flex flex-column gap-1">
-                        <div><i class="bx bx-package me-1"></i> Còn lại: <strong class="text-dark">{{ $rw->remaining }}/{{ $rw->quantity }}</strong></div>
-                        <div><i class="bx bx-check-circle me-1"></i> Điều kiện: {{ $rw->condition_text ?: 'Theo quy định' }}</div>
+                        <div><i class="bx bx-check-circle text-success me-1"></i> Điều kiện: {{ $rw->condition_text ?: 'Theo quy định' }}</div>
                         @if($rw->manager_name)
-                            <div><i class="bx bx-user-check me-1"></i> Phụ trách: {{ $rw->manager_name }}</div>
+                            <div><i class="bx bx-user-check text-primary me-1"></i> Phụ trách: {{ $rw->manager_name }}</div>
                         @endif
                     </div>
 
@@ -54,7 +72,7 @@
                             </button>
                         @else
                             <button class="btn btn-gp w-100" data-bs-toggle="modal" data-bs-target="#redeemModal{{ $rw->id }}">
-                                Gửi yêu cầu đổi
+                                <i class="bx bx-gift me-1"></i> Đổi đặc quyền này
                             </button>
 
                             <div class="modal fade" id="redeemModal{{ $rw->id }}" tabindex="-1">
@@ -94,10 +112,9 @@
         @endforeach
     </div>
 
-    {{-- Lịch sử đổi thưởng --}}
     @auth
         <div class="gp-card">
-            <h5 class="fw-bold mb-3"><i class="bx bx-history text-success me-1"></i> Lịch sử & trạng thái yêu cầu đổi thưởng</h5>
+            <h5 class="fw-bold mb-3"><i class="bx bx-history text-success me-1"></i> Lịch sử & trạng thái yêu cầu đổi thưởng của tôi</h5>
             @if($myRedemptions->isEmpty())
                 <div class="text-center py-4 text-muted">
                     <i class="bx bx-package fs-1 opacity-50"></i>
@@ -122,7 +139,7 @@
                                 <tr>
                                     <td class="font-monospace small fw-bold">{{ $rd->code }}</td>
                                     <td class="fw-semibold">{{ $rd->reward?->name ?? 'Đã xóa' }}</td>
-                                    <td class="text-end fw-bold">{{ $rd->points_cost }} GP</td>
+                                    <td class="text-end fw-bold text-warning">{{ $rd->points_cost }} GP</td>
                                     <td class="small text-muted">{{ $rd->created_at->format('d/m/Y H:i') }}</td>
                                     <td class="text-center">
                                         <span class="gp-badge {{ $rd->statusBadgeClass() }}">{{ $rd->statusLabel() }}</span>
@@ -148,4 +165,3 @@
         </div>
     @endauth
 @endsection
-

@@ -39,8 +39,8 @@ class QuizController extends Controller
             $history = QuizAttempt::with('quizWeek')
                 ->where('user_id', $user->id)
                 ->where('status', 'submitted')
-                ->latest()
-                ->take(10)
+                ->latest('submitted_at')
+                ->take(25)
                 ->get();
         }
 

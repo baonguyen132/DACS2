@@ -33,7 +33,7 @@ class LeaderboardController extends Controller
         $recentWeeks = WeeklyClassSummary::select('week_key')
             ->distinct()
             ->orderByDesc('week_key')
-            ->take(6)
+            ->take(22)
             ->pluck('week_key');
 
         $selectedWeek = $request->get('week', $recentWeeks->first());

@@ -14,13 +14,27 @@
     @yield('head')
 </head>
 <body class="gp-body">
+    <div class="gp-ribbon">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="gp-live-dot"></span>
+                <span>Chiến dịch <strong>Học kỳ Xanh (Tháng thứ 5)</strong> · Tuần thứ 22 đang diễn ra sôi nổi tại 12 tập thể lớp!</span>
+            </div>
+            <div class="d-none d-md-flex align-items-center gap-3 opacity-90">
+                <span><i class="bx bxs-battery-charging me-1"></i>Trạm thu gom: Sảnh A & Thư viện</span>
+                <span>·</span>
+                <span><i class="bx bx-shield-quarter me-1"></i>Đoàn trường quản lý</span>
+            </div>
+        </div>
+    </div>
+
     <nav class="gp-navbar navbar navbar-expand-lg py-2">
         <div class="container">
             <a class="gp-brand" href="{{ route('home') }}">
                 <span class="gp-brand-icon"><i class="bx bx-leaf"></i></span>
                 <span>
                     GREEN POINT
-                    <small>Trường học xanh – Hành động xanh</small>
+                    <small>Tích pin xanh · Nhận đặc quyền thật</small>
                 </span>
             </a>
 
@@ -62,10 +76,13 @@
                             <i class="bx bxs-coin-stack"></i> {{ number_format($navUser->point) }} GP
                         </a>
                         <div class="dropdown">
-                            <button class="btn btn-sm btn-light border rounded-pill dropdown-toggle fw-semibold px-3" data-bs-toggle="dropdown">
-                                {{ $navUser->name }}
+                            <button class="btn btn-sm btn-light border rounded-pill dropdown-toggle fw-semibold px-2 pe-3 d-inline-flex align-items-center gap-2" data-bs-toggle="dropdown">
+                                <span class="gp-avatar" style="width:26px;height:26px;font-size:.75rem;border-radius:8px;background:{{ $navUser->avatarColor() }};">
+                                    {{ mb_strtoupper(mb_substr($navUser->name, 0, 1)) }}
+                                </span>
+                                <span>{{ $navUser->name }}</span>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2 p-1">
                                 <li class="px-3 py-2 border-bottom">
                                     <div class="fw-bold small">{{ $navUser->name }}</div>
                                     <div class="text-muted" style="font-size:.75rem;">
@@ -76,15 +93,15 @@
                                         <div class="text-success fw-semibold" style="font-size:.75rem;">Mã: {{ $navUser->student_code }}</div>
                                     @endif
                                 </li>
-                                <li><a class="dropdown-item py-2" href="{{ route('home') }}"><i class="bx bx-user me-2"></i>Trang cá nhân</a></li>
-                                <li><a class="dropdown-item py-2" href="{{ route('collection.index') }}"><i class="bx bx-history me-2"></i>Lịch sử thu gom pin</a></li>
-                                <li><a class="dropdown-item py-2" href="{{ route('rewards.index') }}"><i class="bx bx-gift me-2"></i>Đặc quyền của tôi</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2" href="{{ route('home') }}"><i class="bx bx-user me-2 text-success"></i>Trang cá nhân</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2" href="{{ route('collection.index') }}"><i class="bx bx-history me-2 text-primary"></i>Lịch sử thu gom pin</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2" href="{{ route('rewards.index') }}"><i class="bx bx-gift me-2 text-danger"></i>Đặc quyền của tôi</a></li>
                                 @if($navUser->canAccessPortal())
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item py-2 text-success fw-semibold" href="{{ route('gp.admin.dashboard') }}"><i class="bx bx-cog me-2"></i>Bảng điều khiển quản lý</a></li>
+                                    <li><a class="dropdown-item rounded-3 py-2 text-success fw-semibold" href="{{ route('gp.admin.dashboard') }}"><i class="bx bx-cog me-2"></i>Bảng điều khiển quản lý</a></li>
                                 @endif
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item py-2 text-danger" href="{{ route('login.logout') }}"><i class="bx bx-log-out me-2"></i>Đăng xuất</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2 text-danger" href="{{ route('login.logout') }}"><i class="bx bx-log-out me-2"></i>Đăng xuất</a></li>
                             </ul>
                         </div>
                     @else
@@ -99,21 +116,21 @@
     <main class="gp-main py-4">
         <div class="container">
             @if(session('success'))
-                <div class="alert alert-success border-0 shadow-sm rounded-3 d-flex align-items-center gap-2 mb-4" role="alert">
+                <div class="alert alert-success border-0 shadow-sm rounded-4 d-flex align-items-center gap-2 mb-4" role="alert">
                     <i class="bx bxs-check-circle fs-4"></i>
                     <div>{{ session('success') }}</div>
                     <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
                 </div>
             @endif
             @if(session('error'))
-                <div class="alert alert-danger border-0 shadow-sm rounded-3 d-flex align-items-center gap-2 mb-4" role="alert">
+                <div class="alert alert-danger border-0 shadow-sm rounded-4 d-flex align-items-center gap-2 mb-4" role="alert">
                     <i class="bx bxs-error-circle fs-4"></i>
                     <div>{{ session('error') }}</div>
                     <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
                 </div>
             @endif
             @if(session('info'))
-                <div class="alert alert-info border-0 shadow-sm rounded-3 d-flex align-items-center gap-2 mb-4" role="alert">
+                <div class="alert alert-info border-0 shadow-sm rounded-4 d-flex align-items-center gap-2 mb-4" role="alert">
                     <i class="bx bxs-info-circle fs-4"></i>
                     <div>{{ session('info') }}</div>
                     <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
@@ -129,9 +146,9 @@
             <div class="row g-4 align-items-center">
                 <div class="col-md-6">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="gp-brand-icon" style="width:34px;height:34px;font-size:1.1rem;"><i class="bx bx-leaf"></i></span>
+                        <span class="gp-brand-icon" style="width:36px;height:36px;font-size:1.15rem;"><i class="bx bx-leaf"></i></span>
                         <span class="fw-bold text-white fs-5">GREEN POINT</span>
-                        <span class="gp-badge gp-badge-green ms-1">Phiên bản 1.0</span>
+                        <span class="gp-badge gp-badge-green ms-1">Học kỳ Xanh · v1.0</span>
                     </div>
                     <p class="small text-secondary mb-0">
                         Tích pin xanh – Nhận đặc quyền thật. Hệ thống tích điểm và thi đua môi trường học đường do Đoàn trường quản lý. Không quy đổi thành tiền mặt.
@@ -143,6 +160,7 @@
                         <a href="{{ route('quiz.index') }}">GREEN QUIZ</a>
                         <a href="{{ route('rewards.index') }}">Đổi thưởng</a>
                         <a href="{{ route('leaderboard.index') }}">Xếp hạng</a>
+                        <a href="{{ route('blog.index') }}">Cộng đồng</a>
                     </div>
                     <div class="text-secondary">© {{ date('Y') }} GREEN POINT – Trường học xanh, Hành động xanh.</div>
                 </div>
@@ -154,4 +172,3 @@
     @yield('scripts')
 </body>
 </html>
-

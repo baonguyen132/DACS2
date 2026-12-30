@@ -65,11 +65,66 @@ class AdminGreenPointController extends Controller
         $topStudents = User::where('status', User::ROLE_STUDENT)
             ->orderByDesc('total_batteries')
             ->orderByDesc('point')
-            ->take(5)
+            ->take(6)
             ->get();
 
-        $topClasses = SchoolClass::orderByDesc('current_week_points')->take(6)->get();
+        $topClasses = SchoolClass::orderByDesc('current_week_points')->take(8)->get();
         $recentAudits = AuditLog::latest()->take(8)->get();
+
+        $totalAllTimeBatteries = (int) PointTransaction::where('source_type', 'battery')
+            ->where('status', 'confirmed')
+            ->sum('quantity');
+
+        $weekKeys = [];
+        for ($i = 11; $i >= 0; $i--) {
+            $d = now()->subWeeks($i);
+            $weekKeys[$d->format('o-\WW')] = 'T' . (22 - $i) . ' (' . $d->startOfWeek()->format('d/m') . ')';
+        }
+        $rawWeekly = PointTransaction::select(
+            'week_key',
+            DB::raw("SUM(CASE WHEN source_type = 'battery' THEN quantity ELSE 0 END) as batteries"),
+            DB::raw("SUM(CASE WHEN points > 0 THEN points ELSE 0 END) as gp")
+        )
+            ->where('status', 'confirmed')
+            ->whereIn('week_key', array_keys($weekKeys))
+            ->groupBy('week_key')
+            ->get()
+            ->keyBy('week_key');
+
+        $weeklyTrend = [];
+        foreach ($weekKeys as $wk => $label) {
+            $weeklyTrend[] = [
+                'label' => $label,
+                'batteries' => (int) ($rawWeekly[$wk]->batteries ?? 0),
+                'gp' => (int) ($rawWeekly[$wk]->gp ?? 0),
+            ];
+        }
+
+        // Tổng hợp 5 tháng gần nhất cho báo cáo học kỳ
+        $monthBuckets = [];
+        for ($m = 4; $m >= 0; $m--) {
+            $md = now()->startOfMonth()->subMonths($m);
+            $monthBuckets[$md->format('Y-m')] = 'Tháng ' . $md->format('m/Y');
+        }
+        $monthlyRaw = PointTransaction::select(
+            DB::raw("DATE_FORMAT(COALESCE(confirmed_at, created_at), '%Y-%m') as ym"),
+            DB::raw("SUM(CASE WHEN source_type = 'battery' THEN quantity ELSE 0 END) as batteries"),
+            DB::raw("SUM(CASE WHEN points > 0 THEN points ELSE 0 END) as gp")
+        )
+            ->where('status', 'confirmed')
+            ->where('created_at', '>=', now()->startOfMonth()->subMonths(4))
+            ->groupBy('ym')
+            ->get()
+            ->keyBy('ym');
+
+        $monthlySummary = [];
+        foreach ($monthBuckets as $ym => $label) {
+            $monthlySummary[] = [
+                'label' => $label,
+                'batteries' => (int) ($monthlyRaw[$ym]->batteries ?? 0),
+                'gp' => (int) ($monthlyRaw[$ym]->gp ?? 0),
+            ];
+        }
 
         return view('GreenPoint.admin.dashboard', compact(
             'user',
@@ -77,6 +132,7 @@ class AdminGreenPointController extends Controller
             'batteryToday',
             'batteryWeek',
             'batteryMonth',
+            'totalAllTimeBatteries',
             'batteryByType',
             'gpIssued',
             'gpSpent',
@@ -85,7 +141,9 @@ class AdminGreenPointController extends Controller
             'pendingCollections',
             'topStudents',
             'topClasses',
-            'recentAudits'
+            'recentAudits',
+            'weeklyTrend',
+            'monthlySummary'
         ));
     }
 

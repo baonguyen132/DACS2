@@ -92,6 +92,34 @@ class User extends Authenticatable
         };
     }
 
+    public function greenRank(): array
+    {
+        $batteries = (int) ($this->total_batteries ?? 0);
+        if ($batteries >= 200) {
+            return ['name' => 'Đại sứ Môi trường', 'icon' => 'bx-crown', 'class' => 'gp-rank-purple', 'next' => 300];
+        }
+        if ($batteries >= 120) {
+            return ['name' => 'Thủ lĩnh Xanh', 'icon' => 'bx-medal', 'class' => 'gp-rank-amber', 'next' => 200];
+        }
+        if ($batteries >= 50) {
+            return ['name' => 'Chiến binh Xanh', 'icon' => 'bx-shield-quarter', 'class' => 'gp-rank-emerald', 'next' => 120];
+        }
+        return ['name' => 'Mầm Xanh Tích cực', 'icon' => 'bx-leaf', 'class' => 'gp-rank-sky', 'next' => 50];
+    }
+
+    public function avatarColor(): string
+    {
+        $gradients = [
+            'linear-gradient(135deg, #10b981, #047857)',
+            'linear-gradient(135deg, #0ea5e9, #2563eb)',
+            'linear-gradient(135deg, #f59e0b, #ea580c)',
+            'linear-gradient(135deg, #ec4899, #e11d48)',
+            'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+            'linear-gradient(135deg, #14b8a6, #0284c7)',
+        ];
+        return $gradients[((int) $this->id) % count($gradients)];
+    }
+
     public function pointTransactions()
     {
         return $this->hasMany(PointTransaction::class, 'user_id')->latest();
