@@ -97,7 +97,15 @@
                         <i class="bx bxs-tree text-success fs-5"></i>
                         <span>Tương đương <strong>+{{ number_format($stats['trees_equivalent']) }} cây xanh</strong></span>
                     </span>
-                    <img src="{{ asset('asset/image/3d/eco-island.jpg') }}" alt="Hệ sinh thái Trường học Xanh 3D" class="gp-3d-island">
+
+                    <div id="gpHero3DCanvas" class="gp-webgl-canvas" title="Kéo chuột hoặc chạm để xoay đảo sinh thái 3D">
+                        <img src="{{ asset('asset/image/3d/eco-island.jpg') }}" alt="Hệ sinh thái Trường học Xanh 3D" class="gp-3d-island">
+                    </div>
+
+                    <span class="gp-3d-hint">
+                        <i class="bx bx-cube-alt text-success"></i> Kéo để xoay mô hình 3D · Three.js WebGL
+                    </span>
+
                     <span class="gp-float-chip gp-float-chip-2">
                         <i class="bx bxs-droplet text-info fs-5"></i>
                         <span>Bảo vệ <strong>{{ number_format($stats['water_saved_m3']) }}m³</strong> nước sạch</span>
@@ -444,4 +452,11 @@
             </div>
         </div>
     </div>
+@endsection
+
+@section('scripts')
+<script type="module">
+    import { initHeroEcoIsland } from "{{ asset('asset/javascript/greenpoint-3d.js') }}";
+    initHeroEcoIsland('gpHero3DCanvas');
+</script>
 @endsection

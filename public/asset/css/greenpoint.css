@@ -223,7 +223,41 @@ body.gp-body {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.5rem;
+    padding: 0.25rem;
+}
+
+.gp-webgl-canvas {
+    width: 100%;
+    height: 360px;
+    border-radius: 26px;
+    cursor: grab;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gp-webgl-canvas:active {
+    cursor: grabbing;
+}
+
+.gp-webgl-canvas-sm {
+    height: 250px;
+}
+
+.gp-3d-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--gp-forest);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #bbf7d0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-top: 6px;
+    box-shadow: var(--gp-shadow-sm);
 }
 
 .gp-3d-island {
