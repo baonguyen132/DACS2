@@ -21,8 +21,8 @@
                 @endauth
             </div>
             <div class="col-lg-4 text-center">
-                <div id="gpBattery3DCanvas" class="gp-webgl-canvas gp-webgl-canvas-sm" title="Kéo để xoay mô hình Pin 3D">
-                    <img src="{{ asset('asset/image/3d/battery-recycle.svg') }}" alt="3D Thu gom pin" class="gp-3d-island" style="max-width:210px;">
+                <div id="gpBattery3DCanvas" class="gp-webgl-canvas gp-webgl-canvas-sm" style="width:100%;height:240px;overflow:hidden;" title="Kéo để xoay mô hình Pin 3D">
+                    <img src="{{ asset('asset/image/3d/battery-recycle.svg') }}" alt="3D Thu gom pin" class="gp-3d-island" style="width:190px;height:190px;object-fit:contain;">
                 </div>
                 <span class="gp-3d-hint">
                     <i class="bx bx-cube-alt text-success"></i> Kéo để xoay Pin 3D · Three.js
@@ -156,7 +156,7 @@
 
 @section('scripts')
 <script type="module">
-    import { initBatteryShowcase3D } from "{{ asset('asset/javascript/greenpoint-3d.js') }}";
+    import { initBatteryShowcase3D } from "{{ asset('asset/javascript/greenpoint-3d.js') }}?v={{ @filemtime(public_path('asset/javascript/greenpoint-3d.js')) ?: '4.0' }}";
     initBatteryShowcase3D('gpBattery3DCanvas');
 </script>
 @endsection

@@ -98,12 +98,12 @@
                         <span>Tương đương <strong>+{{ number_format($stats['trees_equivalent']) }} cây xanh</strong></span>
                     </span>
 
-                    <div id="gpHero3DCanvas" class="gp-webgl-canvas" title="Kéo chuột hoặc chạm để xoay đảo sinh thái 3D">
-                        <img src="{{ asset('asset/image/3d/eco-island.jpg') }}" alt="Hệ sinh thái Trường học Xanh 3D" class="gp-3d-island">
+                    <div id="gpHero3DCanvas" class="gp-webgl-canvas" style="width:100%;height:390px;overflow:hidden;" title="Kéo chuột hoặc chạm để xoay đảo sinh thái 3D">
+                        <img src="{{ asset('asset/image/3d/eco-island.jpg') }}" alt="Hệ sinh thái Trường học Xanh 3D" class="gp-3d-island" style="max-width:340px;max-height:340px;object-fit:contain;">
                     </div>
 
                     <span class="gp-3d-hint">
-                        <i class="bx bx-cube-alt text-success"></i> Kéo để xoay mô hình 3D · Three.js WebGL
+                        <i class="bx bx-cube-alt text-success"></i> Kéo chuột để xoay Đảo Trường Học Xanh 3D (Three.js)
                     </span>
 
                     <span class="gp-float-chip gp-float-chip-2">
@@ -175,9 +175,9 @@
     <div class="row g-3 mb-4">
         <div class="col-sm-6 col-lg-3">
             <a href="{{ route('collection.index') }}" class="gp-card gp-card-hover gp-action-card gp-action-accent-green">
-                <div class="d-flex align-items-center justify-content-between">
-                    <img src="{{ asset('asset/image/3d/battery-recycle.svg') }}" alt="3D Thu gom pin" class="gp-3d-thumb">
-                    <span class="gp-badge gp-badge-green">+2 đến +5 GP</span>
+                <div class="gp-feature-art" style="height:148px;overflow:hidden;">
+                    <span class="gp-badge gp-badge-green gp-feature-badge">+2 đến +5 GP</span>
+                    <img src="{{ asset('asset/image/3d/battery-recycle.svg') }}" alt="3D Thu gom pin" width="126" height="126" style="width:126px;height:126px;object-fit:contain;">
                 </div>
                 <h5 class="fw-bold mb-0 mt-1">Trạm Thu gom Pin</h5>
                 <p class="small text-muted mb-0">Nộp pin AA, AAA, cúc áo, pin điện thoại — ghi điểm kép cho cá nhân & tập thể lớp.</p>
@@ -185,9 +185,9 @@
         </div>
         <div class="col-sm-6 col-lg-3">
             <a href="{{ route('quiz.index') }}" class="gp-card gp-card-hover gp-action-card gp-action-accent-amber">
-                <div class="d-flex align-items-center justify-content-between">
-                    <img src="{{ asset('asset/image/3d/green-quiz.jpg') }}" alt="3D Green Quiz" class="gp-3d-thumb">
-                    <span class="gp-badge gp-badge-amber">Tối đa +20 GP</span>
+                <div class="gp-feature-art" style="height:148px;overflow:hidden;">
+                    <span class="gp-badge gp-badge-amber gp-feature-badge">Tối đa +20 GP</span>
+                    <img src="{{ asset('asset/image/3d/green-quiz.jpg') }}" alt="3D Green Quiz" width="126" height="126" style="width:126px;height:126px;object-fit:contain;">
                 </div>
                 <h5 class="fw-bold mb-0 mt-1">GREEN QUIZ</h5>
                 <p class="small text-muted mb-0">Thử thách 10 câu kiến thức an toàn pin & hệ sinh thái mỗi tuần.</p>
@@ -195,9 +195,9 @@
         </div>
         <div class="col-sm-6 col-lg-3">
             <a href="{{ route('rewards.index') }}" class="gp-card gp-card-hover gp-action-card gp-action-accent-red">
-                <div class="d-flex align-items-center justify-content-between">
-                    <img src="{{ asset('asset/image/3d/green-rewards.jpg') }}" alt="3D Đặc quyền xanh" class="gp-3d-thumb">
-                    <span class="gp-badge gp-badge-violet">20 – 150 GP</span>
+                <div class="gp-feature-art" style="height:148px;overflow:hidden;">
+                    <span class="gp-badge gp-badge-violet gp-feature-badge">20 – 150 GP</span>
+                    <img src="{{ asset('asset/image/3d/green-rewards.jpg') }}" alt="3D Đặc quyền xanh" width="126" height="126" style="width:126px;height:126px;object-fit:contain;">
                 </div>
                 <h5 class="fw-bold mb-0 mt-1">Đặc quyền Xanh</h5>
                 <p class="small text-muted mb-0">Đổi điểm GP nhận sách thư viện, giấy chứng nhận, dã ngoại sinh thái...</p>
@@ -205,9 +205,9 @@
         </div>
         <div class="col-sm-6 col-lg-3">
             <a href="{{ route('leaderboard.index') }}" class="gp-card gp-card-hover gp-action-card gp-action-accent-blue">
-                <div class="d-flex align-items-center justify-content-between">
-                    <img src="{{ asset('asset/image/3d/eco-island.jpg') }}" alt="3D Thi đua lớp" class="gp-3d-thumb">
-                    <span class="gp-badge gp-badge-blue">+2,0 đ thi đua</span>
+                <div class="gp-feature-art" style="height:148px;overflow:hidden;">
+                    <span class="gp-badge gp-badge-blue gp-feature-badge">+2,0 đ thi đua</span>
+                    <img src="{{ asset('asset/image/3d/eco-island.jpg') }}" alt="3D Thi đua lớp" width="126" height="126" style="width:126px;height:126px;object-fit:contain;">
                 </div>
                 <h5 class="fw-bold mb-0 mt-1">Bảng vàng Thi đua</h5>
                 <p class="small text-muted mb-0">Xếp hạng {{ $stats['classes'] }} chi đoàn Green Class và vinh danh Đại sứ Môi trường.</p>
@@ -456,7 +456,7 @@
 
 @section('scripts')
 <script type="module">
-    import { initHeroEcoIsland } from "{{ asset('asset/javascript/greenpoint-3d.js') }}";
+    import { initHeroEcoIsland } from "{{ asset('asset/javascript/greenpoint-3d.js') }}?v={{ @filemtime(public_path('asset/javascript/greenpoint-3d.js')) ?: '4.0' }}";
     initHeroEcoIsland('gpHero3DCanvas');
 </script>
 @endsection

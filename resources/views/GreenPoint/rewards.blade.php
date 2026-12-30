@@ -26,7 +26,7 @@
                 @endauth
             </div>
             <div class="col-lg-4 text-center">
-                <img src="{{ asset('asset/image/3d/green-rewards.jpg') }}" alt="3D Đặc quyền xanh" class="gp-3d-island" style="max-width:210px;">
+                <img src="{{ asset('asset/image/3d/green-rewards.jpg') }}" alt="3D Đặc quyền xanh" class="gp-3d-island" width="210" height="210" style="width:210px;height:210px;object-fit:contain;">
             </div>
         </div>
     </div>
