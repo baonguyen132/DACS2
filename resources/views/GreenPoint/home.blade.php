@@ -375,9 +375,19 @@
                     <a href="{{ route('leaderboard.index', ['tab' => 'student']) }}" class="small fw-bold text-success text-decoration-none">Top 20 →</a>
                 </div>
                 <div class="d-flex flex-column gap-2">
+                    @php
+                        $ambAvatars = [
+                            'linear-gradient(135deg,#f59e0b,#ea580c)',
+                            'linear-gradient(135deg,#10b981,#047857)',
+                            'linear-gradient(135deg,#0ea5e9,#2563eb)',
+                            'linear-gradient(135deg,#8b5cf6,#6d28d9)',
+                            'linear-gradient(135deg,#ec4899,#e11d48)',
+                            'linear-gradient(135deg,#14b8a6,#0284c7)',
+                        ];
+                    @endphp
                     @foreach($topStudents->take(6) as $idx => $st)
                         @php
-                            $avatarBg = method_exists($st, 'avatarColor') ? $st->avatarColor() : 'linear-gradient(135deg,#10b981,#047857)';
+                            $avatarBg = method_exists($st, 'avatarColor') ? $st->avatarColor() : $ambAvatars[$idx % 6];
                         @endphp
                         <div class="p-2 px-3 rounded-4 border d-flex align-items-center gap-2">
                             <div class="fw-bold small" style="width:22px;">
@@ -407,6 +417,16 @@
                     <span class="gp-badge gp-badge-green">Trực tiếp</span>
                 </div>
                 <div class="d-flex flex-column gap-1">
+                    @php
+                        $fbAvatars = [
+                            'linear-gradient(135deg,#10b981,#047857)',
+                            'linear-gradient(135deg,#0ea5e9,#2563eb)',
+                            'linear-gradient(135deg,#f59e0b,#ea580c)',
+                            'linear-gradient(135deg,#8b5cf6,#6d28d9)',
+                            'linear-gradient(135deg,#ec4899,#e11d48)',
+                            'linear-gradient(135deg,#14b8a6,#0284c7)',
+                        ];
+                    @endphp
                     @if($liveFeed->isNotEmpty())
                         @foreach($liveFeed->take(6) as $item)
                             @php
@@ -419,30 +439,43 @@
                                 };
                             @endphp
                             <div class="gp-feed-item">
-                                <span class="gp-avatar gp-avatar-sm" style="background:{{ $fUser ? $fUser->avatarColor() : 'linear-gradient(135deg,#10b981,#047857)' }};">
+                                <span class="gp-avatar gp-avatar-sm" style="background:{{ $fUser ? $fUser->avatarColor() : $fbAvatars[$loop->index % 6] }};">
                                     {{ mb_strtoupper(mb_substr($fUser?->name ?? 'G', 0, 1)) }}
                                 </span>
-                                <div class="flex-grow-1 min-w-0">
-                                    <div class="small">
+                                <div class="gp-feed-text">
+                                    <div class="small text-truncate">
                                         <strong>{{ $fUser?->name ?? 'Học sinh' }}</strong>
                                         @if($item->class_name) <span class="text-muted">({{ $item->class_name }})</span> @endif
                                     </div>
-                                    <div class="text-muted text-truncate" style="font-size:.76rem;">{{ $item->description }}</div>
+                                    <div class="text-muted text-truncate" style="font-size:.75rem;">{{ $item->description }}</div>
                                 </div>
-                                <span class="gp-badge {{ $badgeCls }}">
+                                <span class="gp-badge {{ $badgeCls }} ms-1" style="flex-shrink:0;">
                                     {{ $item->points >= 0 ? '+' : '' }}{{ $item->points }} GP
                                 </span>
                             </div>
                         @endforeach
                     @else
-                        @foreach($fallbackFeed as $fb)
+                        @foreach($fallbackFeed as $fbIdx => $fb)
+                            @php
+                                $fbBadge = match($fb->source_type ?? 'battery') {
+                                    'quiz' => 'gp-badge-amber',
+                                    'reward' => 'gp-badge-red',
+                                    'activity' => 'gp-badge-blue',
+                                    default => 'gp-badge-green',
+                                };
+                            @endphp
                             <div class="gp-feed-item">
-                                <span class="gp-avatar gp-avatar-sm">{{ mb_strtoupper(mb_substr($fb->name, 0, 1)) }}</span>
-                                <div class="flex-grow-1 min-w-0">
-                                    <div class="small"><strong>{{ $fb->name }}</strong> <span class="text-muted">({{ $fb->class_name }})</span></div>
-                                    <div class="text-muted text-truncate" style="font-size:.76rem;">{{ $fb->description }} · {{ $fb->time }}</div>
+                                <span class="gp-avatar gp-avatar-sm" style="background:{{ $fbAvatars[$fbIdx % 6] }};">
+                                    {{ mb_strtoupper(mb_substr($fb->name, 0, 1)) }}
+                                </span>
+                                <div class="gp-feed-text">
+                                    <div class="small text-truncate">
+                                        <strong>{{ $fb->name }}</strong>
+                                        <span class="text-muted">({{ $fb->class_name }})</span>
+                                    </div>
+                                    <div class="text-muted text-truncate" style="font-size:.75rem;">{{ $fb->description }} · {{ $fb->time }}</div>
                                 </div>
-                                <span class="gp-badge {{ $fb->points >= 0 ? 'gp-badge-green' : 'gp-badge-red' }}">
+                                <span class="gp-badge {{ $fbBadge }} ms-1" style="flex-shrink:0;">
                                     {{ $fb->points >= 0 ? '+' : '' }}{{ $fb->points }} GP
                                 </span>
                             </div>

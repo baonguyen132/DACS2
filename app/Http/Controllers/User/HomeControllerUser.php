@@ -121,9 +121,20 @@ class HomeControllerUser extends Controller
         if ($topClasses->isEmpty()) {
             $topClasses = collect(EcoShowcaseData::fallbackClasses())->take(8);
         }
-        if ($topStudents->isEmpty()) {
-            $topStudents = collect(EcoShowcaseData::fallbackStudents())->take(6);
+
+        $activeRealStudents = $topStudents->filter(fn ($s) => (int) ($s->total_batteries ?? 0) > 0);
+        if ($activeRealStudents->count() < 6) {
+            $existingNames = $activeRealStudents->pluck('name')->map(fn ($n) => mb_strtolower($n))->toArray();
+            $extras = collect(EcoShowcaseData::fallbackStudents())
+                ->reject(fn ($s) => in_array(mb_strtolower($s->name), $existingNames, true));
+            $topStudents = $activeRealStudents->concat($extras)
+                ->sortByDesc('total_batteries')
+                ->values()
+                ->take(6);
+        } else {
+            $topStudents = $activeRealStudents->values()->take(6);
         }
+
         $fallbackFeed = $liveFeed->isEmpty() ? collect(EcoShowcaseData::fallbackLiveFeed()) : collect();
 
         return view('GreenPoint.home', compact(

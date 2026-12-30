@@ -70,9 +70,19 @@ class LeaderboardController extends Controller
         if ($classes->isEmpty()) {
             $classes = collect(EcoShowcaseData::fallbackClasses());
         }
-        if ($students->isEmpty()) {
-            $students = collect(EcoShowcaseData::fallbackStudents());
+
+        $activeRealStudents = $students->filter(fn ($s) => (int) ($s->total_batteries ?? 0) > 0);
+        if ($activeRealStudents->count() < 8) {
+            $existingNames = $activeRealStudents->pluck('name')->map(fn ($n) => mb_strtolower($n))->toArray();
+            $extras = collect(EcoShowcaseData::fallbackStudents())
+                ->reject(fn ($s) => in_array(mb_strtolower($s->name), $existingNames, true));
+            $students = $activeRealStudents->concat($extras)
+                ->sortByDesc('total_batteries')
+                ->values();
+        } else {
+            $students = $activeRealStudents->values();
         }
+
         $stats = EcoShowcaseData::schoolStats($dbCounts);
 
         return view('GreenPoint.leaderboard', compact(
