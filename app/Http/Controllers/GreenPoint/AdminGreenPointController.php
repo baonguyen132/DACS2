@@ -251,6 +251,11 @@ class AdminGreenPointController extends Controller
             abort(403);
         }
 
+        // Tự động đảm bảo luôn có đủ 35 câu hỏi & 30 bộ đề tuần (idempotent, insert bulk cực nhanh)
+        if (QuizWeek::count() < 30 || QuizQuestion::count() < 35) {
+            \App\Services\QuizPackService::ensureThirtyQuizSets();
+        }
+
         $topics = QuizQuestion::topicLabels();
         $types = QuizQuestion::typeLabels();
 
@@ -258,13 +263,48 @@ class AdminGreenPointController extends Controller
         if ($topic = $request->get('topic')) {
             $qQuery->where('topic', $topic);
         }
-        $questions = $qQuery->paginate(15)->withQueryString();
+        $questions = $qQuery->paginate(12)->withQueryString();
         $totalQuestions = QuizQuestion::count();
+        $totalWeeks = QuizWeek::count();
+        $openWeeksCount = QuizWeek::where('status', 'open')->count();
+        $totalAttempts = QuizAttempt::count();
 
-        $weeks = QuizWeek::withCount('attempts')->orderByDesc('created_at')->get();
+        $topicCounts = QuizQuestion::select('topic', DB::raw('COUNT(*) as total'))
+            ->groupBy('topic')
+            ->pluck('total', 'topic')
+            ->toArray();
+
+        $weeks = QuizWeek::withCount('attempts')->orderByDesc('week_key')->get();
         $recentAttempts = QuizAttempt::with(['user', 'quizWeek'])->latest()->take(15)->get();
 
-        return view('GreenPoint.admin.quiz', compact('user', 'topics', 'types', 'questions', 'totalQuestions', 'weeks', 'recentAttempts'));
+        return view('GreenPoint.admin.quiz', compact(
+            'user',
+            'topics',
+            'types',
+            'questions',
+            'totalQuestions',
+            'totalWeeks',
+            'openWeeksCount',
+            'totalAttempts',
+            'topicCounts',
+            'weeks',
+            'recentAttempts'
+        ));
+    }
+
+    public function seedQuizPack()
+    {
+        if (!Auth::user()->isAdmin()) {
+            abort(403);
+        }
+
+        $result = \App\Services\QuizPackService::ensureThirtyQuizSets();
+        GreenPointService::log(Auth::user(), 'quiz_pack_seeded', QuizWeek::class, null, null, $result, 'Nạp 30 bộ đề tuần và ngân hàng câu hỏi GREEN QUIZ');
+
+        return back()->with(
+            'success',
+            "Đã đồng bộ xong! Hiện có {$result['total_weeks']} bộ đề tuần (+{$result['weeks_created']} mới) và {$result['total_questions']} câu hỏi (+{$result['questions_created']} mới)."
+        );
     }
 
     public function storeQuestion(Request $request)

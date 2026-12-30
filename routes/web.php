@@ -214,6 +214,7 @@ Route::prefix('/admin/green-point')->middleware(['auth', 'status'])->name('gp.ad
     Route::post('/thu-gom/{transaction}/revoke', [AdminGreenPointController::class, 'revokeCollection'])->name('collections.revoke');
 
     Route::get('/quiz', [AdminGreenPointController::class, 'quiz'])->name('quiz');
+    Route::post('/quiz/seed-pack', [AdminGreenPointController::class, 'seedQuizPack'])->name('quiz.seed');
     Route::post('/quiz/questions', [AdminGreenPointController::class, 'storeQuestion'])->name('quiz.questions.store');
     Route::delete('/quiz/questions/{question}', [AdminGreenPointController::class, 'deleteQuestion'])->name('quiz.questions.delete');
     Route::post('/quiz/weeks', [AdminGreenPointController::class, 'createQuizWeek'])->name('quiz.weeks.store');
