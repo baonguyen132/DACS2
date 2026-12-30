@@ -8,12 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 class Blog extends Model
 {
     use HasFactory;
-    protected $table = "blogs";
-    protected $fillable = [
-        "content",
-        "idUser",
 
+    protected $table = 'blogs';
+
+    protected $fillable = [
+        'content',
+        'idUser',
     ];
 
     public $timestamps = true;
+
+    public function author()
+    {
+        return $this->belongsTo(User::class, 'idUser');
+    }
 }
