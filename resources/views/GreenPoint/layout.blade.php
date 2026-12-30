@@ -37,12 +37,12 @@
     </div>
 
     <nav class="gp-navbar navbar navbar-expand-lg py-2">
-        <div class="container">
+        <div class="container-fluid px-lg-4" style="max-width:1400px;">
             <a class="gp-brand" href="{{ route('home') }}">
                 <span class="gp-brand-icon"><i class="bx bx-leaf"></i></span>
                 <span>
                     GREEN POINT
-                    <small>Tích pin xanh · Nhận đặc quyền thật</small>
+                    <small>Tích pin xanh · Đặc quyền thật</small>
                 </span>
             </a>
 
@@ -72,23 +72,23 @@
                     </a>
                 </div>
 
-                <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="d-flex align-items-center gap-2 flex-wrap flex-lg-nowrap flex-shrink-0">
                     @auth
                         @php $navUser = Auth::user(); @endphp
                         @if($navUser->canAccessPortal())
-                            <a href="{{ route('gp.admin.dashboard') }}" class="btn btn-sm btn-outline-success rounded-pill fw-semibold px-3">
+                            <a href="{{ route('gp.admin.dashboard') }}" class="btn btn-sm btn-outline-success rounded-pill fw-semibold px-3 text-nowrap flex-shrink-0">
                                 <i class="bx bx-shield-quarter"></i> Quản trị
                             </a>
                         @endif
                         <a href="{{ route('rewards.index') }}" class="gp-point-pill" title="Điểm Green Point cá nhân hiện có">
                             <i class="bx bxs-coin-stack"></i> {{ number_format($navUser->point) }} GP
                         </a>
-                        <div class="dropdown">
-                            <button class="btn btn-sm btn-light border rounded-pill dropdown-toggle fw-semibold px-2 pe-3 d-inline-flex align-items-center gap-2" data-bs-toggle="dropdown">
+                        <div class="dropdown flex-shrink-0">
+                            <button class="btn btn-sm btn-light border rounded-pill dropdown-toggle fw-semibold px-2 pe-3 d-inline-flex align-items-center gap-2 text-nowrap" data-bs-toggle="dropdown">
                                 <span class="gp-avatar" style="width:26px;height:26px;font-size:.75rem;border-radius:8px;background:{{ $navUser->avatarColor() }};">
                                     {{ mb_strtoupper(mb_substr($navUser->name, 0, 1)) }}
                                 </span>
-                                <span>{{ $navUser->name }}</span>
+                                <span style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $navUser->name }}</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2 p-1">
                                 <li class="px-3 py-2 border-bottom">
