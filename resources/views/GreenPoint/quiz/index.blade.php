@@ -1,14 +1,14 @@
 @extends('GreenPoint.layout')
 
 @section('content')
-    <div class="gp-eco-hero mb-4">
+    <div class="gp-eco-hero mb-4 py-4 px-4 px-md-5">
         <div class="row g-4 align-items-center">
             <div class="col-lg-8">
-                <span class="gp-badge gp-badge-amber px-3 py-2 mb-3">
+                <span class="gp-badge gp-badge-amber px-3 py-2 mb-2">
                     <i class="bx bx-brain me-1"></i> GREEN QUIZ – Thử thách trí tuệ xanh mỗi tuần
                 </span>
-                <h1 class="fw-bold mb-2" style="color:var(--gp-forest);">{{ $quizWeek ? $quizWeek->title : 'Thử thách Kiến thức Môi trường tuần mới' }}</h1>
-                <p class="text-muted mb-3">
+                <h1 class="fw-bold mb-2" style="color:var(--gp-forest);font-size:2rem;line-height:1.25;">{{ $quizWeek ? $quizWeek->title : 'Thử thách Kiến thức Môi trường tuần mới' }}</h1>
+                <p class="text-muted mb-3" style="max-width:600px;">
                     {{ $quizWeek ? $quizWeek->description : '10 câu hỏi về an toàn pin, phân loại rác thải nguy hại và kinh tế tuần hoàn.' }}
                 </p>
                 <div class="d-flex flex-wrap align-items-center gap-2">
@@ -41,7 +41,8 @@
                 </div>
             </div>
             <div class="col-lg-4 text-center">
-                <img src="{{ asset('asset/image/3d/green-quiz.jpg') }}" alt="3D Green Quiz" class="gp-3d-island" width="210" height="210" style="width:210px;height:210px;object-fit:contain;">
+                <img src="{{ asset('asset/image/3d/green-quiz.jpg') }}" alt="3D Green Quiz" width="220" height="220"
+                     style="width:220px;height:220px;object-fit:contain;mix-blend-mode:multiply;border-radius:24px;">
             </div>
         </div>
     </div>
@@ -72,23 +73,23 @@
                 </div>
                 <div class="d-flex flex-column gap-2 small">
                     <div class="d-flex align-items-start gap-2">
-                        <i class="bx bxs-check-circle text-success fs-5"></i>
+                        <i class="bx bxs-check-circle text-success fs-5 flex-shrink-0"></i>
                         <span>Mỗi học sinh chỉ có <strong>1 lượt thi tính điểm</strong> trong tuần.</span>
                     </div>
                     <div class="d-flex align-items-start gap-2">
-                        <i class="bx bxs-shuffle text-primary fs-5"></i>
+                        <i class="bx bx-shuffle text-primary fs-5 flex-shrink-0"></i>
                         <span>Câu hỏi và thứ tự đáp án được <strong>xáo trộn ngẫu nhiên</strong> đảm bảo công bằng.</span>
                     </div>
                     <div class="d-flex align-items-start gap-2">
-                        <i class="bx bxs-lock-alt text-warning fs-5"></i>
+                        <i class="bx bxs-lock-alt text-warning fs-5 flex-shrink-0"></i>
                         <span>Không được quay lại sửa câu trả lời đã nộp.</span>
                     </div>
                     <div class="d-flex align-items-start gap-2">
-                        <i class="bx bxs-info-circle text-info fs-5"></i>
+                        <i class="bx bxs-info-circle text-info fs-5 flex-shrink-0"></i>
                         <span>Điểm GREEN QUIZ <strong>chỉ cộng vào Green Point cá nhân</strong>, không cộng vào điểm thi đua lớp Green Class.</span>
                     </div>
                     <div class="d-flex align-items-start gap-2">
-                        <i class="bx bxs-bulb text-warning fs-5"></i>
+                        <i class="bx bxs-bulb text-warning fs-5 flex-shrink-0"></i>
                         <span>Sau khi nộp bài, xem ngay <strong>đáp án đúng và lời giải thích chi tiết</strong>.</span>
                     </div>
                 </div>
