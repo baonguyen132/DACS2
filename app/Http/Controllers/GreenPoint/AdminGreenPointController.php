@@ -126,6 +126,16 @@ class AdminGreenPointController extends Controller
             ];
         }
 
+        $showcaseStats = \App\Services\EcoShowcaseData::schoolStats([
+            'students' => User::where('status', User::ROLE_STUDENT)->count(),
+            'batteries' => $totalAllTimeBatteries,
+            'classes' => SchoolClass::count(),
+            'qualified_classes' => SchoolClass::where('current_week_points', '>=', 50)->count(),
+            'redemptions' => RewardRedemption::whereIn('status', ['approved', 'delivered'])->count(),
+            'quiz_turns' => QuizAttempt::where('status', 'submitted')->count(),
+            'gp_issued' => $gpIssued,
+        ]);
+
         return view('GreenPoint.admin.dashboard', compact(
             'user',
             'weekKey',
@@ -143,7 +153,8 @@ class AdminGreenPointController extends Controller
             'topClasses',
             'recentAudits',
             'weeklyTrend',
-            'monthlySummary'
+            'monthlySummary',
+            'showcaseStats'
         ));
     }
 

@@ -1,38 +1,27 @@
 @extends('GreenPoint.layout')
 
 @section('content')
-    <div class="gp-hero mb-4" style="background: linear-gradient(130deg, #064e3b 0%, #059669 50%, #0284c7 100%);">
-        <div class="row g-4 align-items-center position-relative" style="z-index:1;">
-            <div class="col-lg-7">
-                <span class="badge bg-white text-success fw-bold rounded-pill px-3 py-2 mb-3">
+    <div class="gp-eco-hero mb-4">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-8">
+                <span class="gp-badge gp-badge-green px-3 py-2 mb-3">
                     <i class="bx bxs-battery-charging me-1"></i> Trạm Thu gom Pin Xanh · Sảnh A & Thư viện
                 </span>
-                <h1 class="fw-bold mb-2">Giao nộp & Theo dõi Pin cũ an toàn</h1>
-                <p class="opacity-90 mb-0">
-                    Mỗi viên pin hợp lệ được nhân viên xác nhận sẽ ghi điểm đồng thời vào <strong>Green Point cá nhân</strong> và <strong>Green Class tập thể lớp</strong>.
+                <h1 class="fw-bold mb-2" style="color:var(--gp-forest);">Giao nộp & Theo dõi Pin cũ an toàn</h1>
+                <p class="text-muted mb-3">
+                    Mỗi viên pin hợp lệ được nhân viên xác nhận sẽ ghi điểm đồng thời vào <strong>Green Point cá nhân</strong> và <strong>Green Class tập thể lớp</strong>. Toàn trường đã thu hồi hơn <strong>18.400+ viên pin</strong> qua 8 đợt bàn giao an toàn!
                 </p>
-            </div>
-            <div class="col-lg-5">
                 @auth
-                    <div class="row g-2">
-                        <div class="col-6">
-                            <div class="gp-hero-balance text-center">
-                                <div class="fs-3 fw-bold text-warning">{{ number_format($summary['total_qty']) }}</div>
-                                <div class="small opacity-90">Viên pin đã nộp</div>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="gp-hero-balance text-center">
-                                <div class="fs-3 fw-bold">+{{ number_format($summary['total_gp']) }} GP</div>
-                                <div class="small opacity-90">{{ $summary['confirmed_count'] }} lần xác nhận</div>
-                            </div>
-                        </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="gp-badge gp-badge-green fs-6 px-3 py-2">Đã nộp: {{ number_format($summary['total_qty']) }} viên</span>
+                        <span class="gp-badge gp-badge-amber fs-6 px-3 py-2">Tích lũy từ pin: +{{ number_format($summary['total_gp']) }} GP</span>
                     </div>
                 @else
-                    <div class="text-lg-end">
-                        <a href="{{ route('login.get') }}" class="btn btn-warning fw-bold rounded-3 px-4 py-2 shadow">Đăng nhập xem sổ pin</a>
-                    </div>
+                    <a href="{{ route('login.get') }}" class="btn btn-gp px-4">Đăng nhập xem sổ pin</a>
                 @endauth
+            </div>
+            <div class="col-lg-4 text-center">
+                <img src="{{ asset('asset/image/3d/battery-recycle.svg') }}" alt="3D Thu gom pin" class="gp-3d-island" style="max-width:210px;">
             </div>
         </div>
     </div>

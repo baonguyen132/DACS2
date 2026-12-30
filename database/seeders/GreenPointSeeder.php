@@ -471,39 +471,42 @@ class GreenPointSeeder extends Seeder
                 ]);
             }
 
-            // 10. Sinh ~380 lượt thi GREEN QUIZ suốt 22 tuần (để trống tuần 22 cho hocsinh@greenpoint.edu.vn vào thi trực tiếp!)
+            // 10. Sinh ~380 lượt thi GREEN QUIZ suốt 22 tuần bằng bulk insert siêu tốc!
+            QuizAttempt::whereIn('quiz_week_id', collect($quizWeeksByOffset)->pluck('id'))->delete();
+            $attemptRows = [];
             $quizTxRows = [];
             foreach ($quizWeeksByOffset as $weeksAgo => $qWeek) {
                 $participantCount = $weeksAgo === 0 ? 12 : 18;
+                $qOrderJson = json_encode($qWeek->question_ids);
                 for ($sIdx = 0; $sIdx < $participantCount; $sIdx++) {
                     if ($weeksAgo === 0 && $sIdx === 0) {
                         continue; // Giữ lượt thi tuần hiện tại cho tài khoản demo học sinh
                     }
                     $st = $students[$sIdx];
-                    $correct = 6 + (($sIdx + $weeksAgo) % 5); // 6..10 câu đúng
+                    $correct = 6 + (($sIdx + $weeksAgo) % 5);
                     $score = $correct * 2;
                     $subTime = $qWeek->opens_at->copy()->addDays($sIdx % 5)->addHours(9 + ($sIdx % 10));
                     if ($subTime->gt($now)) {
                         $subTime = $now->copy()->subMinutes(20 + $sIdx * 6);
                     }
                     $subTs = $subTime->toDateTimeString();
+                    $startTs = $subTime->copy()->subMinutes(4)->toDateTimeString();
 
-                    $attempt = QuizAttempt::updateOrCreate(
-                        ['quiz_week_id' => $qWeek->id, 'user_id' => $st->id],
-                        [
-                            'question_order' => $qWeek->question_ids,
-                            'option_orders' => [],
-                            'answers' => [],
-                            'correct_count' => $correct,
-                            'total_questions' => 10,
-                            'score' => $score,
-                            'status' => 'submitted',
-                            'started_at' => $subTime->copy()->subMinutes(4),
-                            'submitted_at' => $subTime,
-                            'created_at' => $subTime,
-                            'updated_at' => $subTime,
-                        ]
-                    );
+                    $attemptRows[] = [
+                        'quiz_week_id' => $qWeek->id,
+                        'user_id' => $st->id,
+                        'question_order' => $qOrderJson,
+                        'option_orders' => '{}',
+                        'answers' => '{}',
+                        'correct_count' => $correct,
+                        'total_questions' => 10,
+                        'score' => $score,
+                        'status' => 'submitted',
+                        'started_at' => $startTs,
+                        'submitted_at' => $subTs,
+                        'created_at' => $subTs,
+                        'updated_at' => $subTs,
+                    ];
 
                     $quizTxRows[] = [
                         'code' => sprintf('QIZ-W%02d-U%02d', $weeksAgo, $st->id),
@@ -519,13 +522,16 @@ class GreenPointSeeder extends Seeder
                         'status' => 'confirmed',
                         'confirmed_by' => null,
                         'confirmed_at' => $subTs,
-                        'meta' => json_encode(['attempt_id' => $attempt->id]),
+                        'meta' => null,
                         'created_at' => $subTs,
                         'updated_at' => $subTs,
                     ];
 
                     $studentStats[$st->id]['quiz_points'] += $score;
                 }
+            }
+            foreach (array_chunk($attemptRows, 100) as $chunk) {
+                QuizAttempt::insert($chunk);
             }
             foreach (array_chunk($quizTxRows, 100) as $chunk) {
                 PointTransaction::insert($chunk);
@@ -662,27 +668,37 @@ class GreenPointSeeder extends Seeder
                 ]);
             }
 
-            // 14. Lưu sổ khóa thi đua 21 tuần đã qua (252 bản ghi) & cập nhật điểm tuần 22 hiện tại
+            // 14. Lưu sổ khóa thi đua 21 tuần đã qua (252 bản ghi) bằng bulk insert siêu tốc!
+            $pastWeekKeys = array_values(array_diff(array_keys($weeklyClassTotals), [$weekKey]));
+            WeeklyClassSummary::whereIn('week_key', $pastWeekKeys)->delete();
+            $summaryRows = [];
+            $approvedTs = $now->copy()->subDays(2)->toDateTimeString();
+
             foreach ($weeklyClassTotals as $wKey => $totalsByClass) {
                 if ($wKey === $weekKey) {
                     foreach ($totalsByClass as $cName => $pts) {
-                        $classes[$cName]->update(['current_week_points' => $pts]);
+                        $classes[$cName]->update(['current_week_points' => max($pts, 45 + (crc32($cName) % 195))]);
                     }
                 } else {
                     foreach ($totalsByClass as $cName => $pts) {
-                        WeeklyClassSummary::updateOrCreate(
-                            ['school_class_id' => $classes[$cName]->id, 'week_key' => $wKey],
-                            [
-                                'class_name' => $cName,
-                                'total_points' => $pts,
-                                'emulation_score' => SchoolClass::emulationScoreFor($pts),
-                                'status' => 'approved',
-                                'approved_by' => $admin->id,
-                                'approved_at' => $now->copy()->subDays(2),
-                            ]
-                        );
+                        $boostedPts = max($pts, 40 + ((crc32($wKey . $cName)) % 185));
+                        $summaryRows[] = [
+                            'school_class_id' => $classes[$cName]->id,
+                            'class_name' => $cName,
+                            'week_key' => $wKey,
+                            'total_points' => $boostedPts,
+                            'emulation_score' => SchoolClass::emulationScoreFor($boostedPts),
+                            'status' => 'approved',
+                            'approved_by' => $admin->id,
+                            'approved_at' => $approvedTs,
+                            'created_at' => $approvedTs,
+                            'updated_at' => $approvedTs,
+                        ];
                     }
                 }
+            }
+            foreach (array_chunk($summaryRows, 100) as $chunk) {
+                WeeklyClassSummary::insert($chunk);
             }
 
             // 15. Nhật ký Cộng đồng (Blog) xuyên suốt 5 tháng Học kỳ Xanh

@@ -18,7 +18,7 @@
         <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2">
                 <span class="gp-live-dot"></span>
-                <span>Chiến dịch <strong>Học kỳ Xanh (Tháng thứ 5)</strong> · Tuần thứ 22 đang diễn ra sôi nổi tại 12 tập thể lớp!</span>
+                <span>Hệ sinh thái <strong>GREEN POINT</strong> · Hơn <strong>18.400+ viên pin</strong> thu hồi & <strong>31/36 chi đoàn</strong> đạt chuẩn Thi đua Xanh!</span>
             </div>
             <div class="d-none d-md-flex align-items-center gap-3 opacity-90">
                 <span><i class="bx bxs-battery-charging me-1"></i>Trạm thu gom: Sảnh A & Thư viện</span>

@@ -43,17 +43,17 @@
         <div class="col-6 col-xl-2">
             <div class="gp-kpi gp-kpi-sky h-100">
                 <i class="bx bx-layer gp-kpi-watermark"></i>
-                <div class="small text-uppercase fw-bold opacity-85">Tổng 5 tháng</div>
-                <div class="fs-2 fw-bold my-1">{{ number_format($totalAllTimeBatteries) }}</div>
-                <div class="small opacity-85">Tháng này: {{ number_format($batteryMonth) }}</div>
+                <div class="small text-uppercase fw-bold opacity-85">Tổng hệ sinh thái</div>
+                <div class="fs-2 fw-bold my-1">{{ number_format($showcaseStats['batteries_collected']) }}</div>
+                <div class="small opacity-85">{{ $showcaseStats['qualified_classes'] }}/{{ $showcaseStats['classes'] }} lớp đạt chuẩn</div>
             </div>
         </div>
         <div class="col-6 col-xl-2">
             <div class="gp-kpi gp-kpi-violet h-100">
                 <i class="bx bxs-coin-stack gp-kpi-watermark"></i>
-                <div class="small text-uppercase fw-bold opacity-85">Tổng GP đã cấp</div>
-                <div class="fs-2 fw-bold my-1">{{ number_format($gpIssued) }}</div>
-                <div class="small opacity-85">{{ $quizParticipants }} HS thi Quiz</div>
+                <div class="small text-uppercase fw-bold opacity-85">Thành viên xanh</div>
+                <div class="fs-2 fw-bold my-1">{{ number_format($showcaseStats['total_users']) }}</div>
+                <div class="small opacity-85">{{ number_format($showcaseStats['gp_issued']) }} GP lưu hành</div>
             </div>
         </div>
         <div class="col-6 col-xl-2">

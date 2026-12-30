@@ -5,31 +5,38 @@
         $maxMonthlyBat = max(1, collect($monthlyTrend)->max('batteries') ?: 1);
     @endphp
 
-    @auth
-        @php
-            $rank = $user->greenRank();
-            $rankPct = min(100, (int) round((($user->total_batteries ?? 0) / max(1, $rank['next'])) * 100));
-        @endphp
-        {{-- TRANG CHỦ CÁ NHÂN HỌC SINH --}}
-        <section class="gp-hero mb-4">
-            <div class="row g-4 align-items-center position-relative" style="z-index:1;">
-                <div class="col-lg-7">
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                        <span class="badge bg-white text-success fw-bold rounded-pill px-3 py-2">
-                            <i class="bx bx-leaf me-1"></i> Tháng thứ {{ $stats['months_active'] }} (Tuần {{ $stats['weeks_active'] }}) · {{ $weekKey }}
-                        </span>
-                        <span class="gp-rank-badge {{ $rank['class'] }}">
-                            <i class="bx {{ $rank['icon'] }}"></i> {{ $rank['name'] }}
-                        </span>
-                    </div>
+    {{-- HERO HỆ SINH THÁI TRƯỜNG HỌC XANH 3D --}}
+    <section class="gp-eco-hero mb-4">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="gp-badge gp-badge-green px-3 py-2">
+                        <span class="gp-live-dot me-1"></span> Hệ sinh thái vận hành {{ $stats['months_active'] }} tháng ({{ $stats['weeks_active'] }} tuần)
+                    </span>
+                    <span class="gp-badge gp-badge-blue px-3 py-2">
+                        <i class="bx bx-check-shield"></i> Đã bàn giao {{ $stats['handover_batches'] }} đợt xử lý an toàn
+                    </span>
+                </div>
 
+                @auth
+                    @php
+                        $rank = $user->greenRank();
+                        $rankPct = min(100, (int) round((($user->total_batteries ?? 0) / max(1, $rank['next'])) * 100));
+                    @endphp
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <span class="gp-avatar gp-avatar-lg border border-2 border-white" style="background:{{ $user->avatarColor() }};">
+                        <span class="gp-avatar gp-avatar-lg" style="background:{{ $user->avatarColor() }};">
                             {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
                         </span>
                         <div>
-                            <h1 class="mb-1" style="font-weight:800;font-size:1.95rem;">Xin chào, {{ $user->name }}!</h1>
-                            <div class="opacity-90 small">
+                            <div class="mb-1">
+                                <span class="gp-rank-badge {{ $rank['class'] }}">
+                                    <i class="bx {{ $rank['icon'] }}"></i> {{ $rank['name'] }}
+                                </span>
+                            </div>
+                            <h1 class="mb-0" style="font-weight:800;font-size:1.95rem;color:var(--gp-forest);">
+                                Chào {{ $user->name }}!
+                            </h1>
+                            <div class="small text-muted fw-semibold">
                                 {{ $user->roleLabel() }}
                                 @if($user->class_name) · Lớp <strong>{{ $user->class_name }}</strong> @endif
                                 @if($user->student_code) · Mã HS: <strong>{{ $user->student_code }}</strong> @endif
@@ -37,201 +44,224 @@
                         </div>
                     </div>
 
-                    <div class="mb-3" style="max-width:440px;">
-                        <div class="d-flex justify-content-between small opacity-90 mb-1">
-                            <span>Tiến độ danh hiệu tiếp theo</span>
-                            <strong>{{ $user->total_batteries }}/{{ $rank['next'] }} viên pin</strong>
-                        </div>
-                        <div class="gp-progress" style="background:rgba(255,255,255,.22);height:9px;">
-                            <div class="gp-progress-bar gp-progress-bar-amber" style="width:{{ $rankPct }}%;"></div>
+                    <div class="p-3 rounded-4 bg-white border mb-3 shadow-sm">
+                        <div class="row align-items-center g-3">
+                            <div class="col-sm-6">
+                                <div class="small text-muted fw-semibold">Số dư Green Point khả dụng</div>
+                                <div class="fs-2 fw-bold text-success lh-1 my-1">{{ number_format($user->point) }} <span class="fs-6">GP</span></div>
+                                <div class="small text-muted">
+                                    Pin: <strong>+{{ $user->battery_points }}</strong> · Quiz: <strong>+{{ $user->quiz_points }}</strong> · HĐ: <strong>+{{ $user->activity_points }}</strong>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 border-start-sm">
+                                <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                    <span>Đã nộp {{ number_format($user->total_batteries) }} viên pin</span>
+                                    <span class="text-success">Mốc {{ $rank['next'] }}</span>
+                                </div>
+                                <div class="gp-progress mb-2">
+                                    <div class="gp-progress-bar" style="width:{{ $rankPct }}%;"></div>
+                                </div>
+                                <div class="small text-muted">
+                                    Green Class lớp {{ $user->class_name ?? '—' }}:
+                                    <strong class="text-primary">{{ $userClass ? $userClass->current_week_points : 0 }} đ</strong>
+                                    ({{ $affordableRewardsCount }} đặc quyền đủ điểm đổi)
+                                </div>
+                            </div>
                         </div>
                     </div>
+                @else
+                    <h1 class="display-5 mb-3" style="font-weight:800;line-height:1.14;color:var(--gp-forest);">
+                        Hệ sinh thái <span class="text-success">Pin Xanh</span>,<br>Đặc quyền thật học đường.
+                    </h1>
+                    <p class="fs-6 text-muted mb-4" style="max-width:560px;">
+                        Nền tảng thu hồi pin cũ an toàn, thử thách trí tuệ môi trường <strong>GREEN QUIZ</strong> hằng tuần và thi đua tập thể <strong>Green Class</strong> với hơn <strong>{{ number_format($stats['total_users']) }} thành viên</strong> đồng hành suốt năm học.
+                    </p>
+                @endauth
 
-                    <div class="d-flex flex-wrap gap-2">
-                        <a href="{{ route('collection.index') }}" class="btn btn-light text-success fw-bold rounded-3 px-3 shadow-sm">
-                            <i class="bx bxs-battery-charging me-1"></i> Thu gom pin
-                        </a>
-                        <a href="{{ route('quiz.index') }}" class="btn btn-warning text-dark fw-bold rounded-3 px-3 shadow-sm">
-                            <i class="bx bx-brain me-1"></i> Chơi GREEN QUIZ
-                        </a>
-                        <a href="{{ route('rewards.index') }}" class="btn btn-outline-light fw-bold rounded-3 px-3">
-                            <i class="bx bx-gift me-1"></i> Đổi đặc quyền
-                        </a>
-                    </div>
-                </div>
-                <div class="col-lg-5">
-                    <div class="gp-hero-balance text-center text-lg-start">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="small text-uppercase fw-bold opacity-85">Số dư Green Point khả dụng</span>
-                            <span class="badge bg-warning text-dark rounded-pill"><i class="bx bxs-bolt"></i> Bảo lưu</span>
-                        </div>
-                        <div class="display-4 fw-bold my-2">{{ number_format($user->point) }} <span class="fs-4 opacity-85">GP</span></div>
-                        <div class="d-flex flex-wrap gap-2 my-2 small">
-                            <span class="badge bg-white bg-opacity-25 rounded-pill px-2 py-1">+{{ $user->battery_points }} Pin</span>
-                            <span class="badge bg-white bg-opacity-25 rounded-pill px-2 py-1">+{{ $user->quiz_points }} Quiz</span>
-                            <span class="badge bg-white bg-opacity-25 rounded-pill px-2 py-1">+{{ $user->activity_points }} Hoạt động</span>
-                            <span class="badge bg-danger bg-opacity-75 rounded-pill px-2 py-1">−{{ $user->spent_points }} Đã đổi</span>
-                        </div>
-                        <div class="mt-2 pt-2 border-top border-white border-opacity-25 small opacity-90">
-                            <i class="bx bx-check-shield me-1"></i> Dùng để đổi đặc quyền thực tế tại trường · Không quy đổi tiền mặt.
-                        </div>
-                    </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('collection.index') }}" class="btn btn-gp px-4 py-2">
+                        <i class="bx bxs-battery-charging me-1"></i> Thu gom pin
+                    </a>
+                    <a href="{{ route('quiz.index') }}" class="btn btn-warning text-dark fw-bold rounded-3 px-4 py-2 shadow-sm">
+                        <i class="bx bx-brain me-1"></i> Thử thách GREEN QUIZ
+                    </a>
+                    <a href="{{ route('rewards.index') }}" class="btn btn-gp-outline px-4 py-2">
+                        <i class="bx bx-gift me-1"></i> Kho đặc quyền
+                    </a>
                 </div>
             </div>
-        </section>
 
-        {{-- 4 THẺ KPI ĐA SẮC MÀU --}}
-        <div class="row g-3 mb-4">
-            <div class="col-6 col-lg-3">
-                <div class="gp-kpi gp-kpi-emerald h-100">
-                    <i class="bx bxs-battery-charging gp-kpi-watermark"></i>
-                    <div class="small text-uppercase fw-bold opacity-85">Pin đã thu gom</div>
-                    <div class="display-6 fw-bold my-1">{{ number_format($user->total_batteries) }} <span class="fs-6 fw-normal">viên</span></div>
-                    <div class="small opacity-90">Bảo vệ ~{{ number_format($user->total_batteries) }}m³ đất sạch</div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="gp-kpi gp-kpi-amber h-100">
-                    <i class="bx bx-brain gp-kpi-watermark"></i>
-                    <div class="small text-uppercase fw-bold opacity-85">GREEN QUIZ tuần này</div>
-                    <div class="display-6 fw-bold my-1">
-                        @if($weeklyQuizAttempt)
-                            {{ $weeklyQuizAttempt->score }}/{{ $activeQuiz ? $activeQuiz->maxScore() : 20 }}
-                        @else
-                            Chưa thi
-                        @endif
-                    </div>
-                    <div class="small opacity-90">Tổng tích lũy: +{{ number_format($user->quiz_points) }} GP</div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="gp-kpi gp-kpi-sky h-100">
-                    <i class="bx bx-group gp-kpi-watermark"></i>
-                    <div class="small text-uppercase fw-bold opacity-85">Green Class lớp {{ $user->class_name ?? '—' }}</div>
-                    <div class="display-6 fw-bold my-1">{{ $userClass ? $userClass->current_week_points : 0 }} <span class="fs-6 fw-normal">đ</span></div>
-                    <div class="small opacity-90">
-                        @if($userClass)
-                            Thi đua dự kiến: +{{ number_format(\App\Models\SchoolClass::emulationScoreFor($userClass->current_week_points), 1) }} đ
-                        @else
-                            Xét thi đua mỗi tuần
-                        @endif
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="gp-kpi gp-kpi-rose h-100">
-                    <i class="bx bx-gift gp-kpi-watermark"></i>
-                    <div class="small text-uppercase fw-bold opacity-85">Đặc quyền đủ điểm</div>
-                    <div class="display-6 fw-bold my-1">{{ $affordableRewardsCount }} <span class="fs-6 fw-normal">mục</span></div>
-                    <div class="small opacity-90">Đổi ngay tại quầy Đoàn trường</div>
+            <div class="col-lg-5">
+                <div class="gp-3d-stage flex-column">
+                    <span class="gp-float-chip gp-float-chip-1">
+                        <i class="bx bxs-tree text-success fs-5"></i>
+                        <span>Tương đương <strong>+{{ number_format($stats['trees_equivalent']) }} cây xanh</strong></span>
+                    </span>
+                    <img src="{{ asset('asset/image/3d/eco-island.jpg') }}" alt="Hệ sinh thái Trường học Xanh 3D" class="gp-3d-island">
+                    <span class="gp-float-chip gp-float-chip-2">
+                        <i class="bx bxs-droplet text-info fs-5"></i>
+                        <span>Bảo vệ <strong>{{ number_format($stats['water_saved_m3']) }}m³</strong> nước sạch</span>
+                    </span>
                 </div>
             </div>
         </div>
-    @else
-        {{-- TRANG GIỚI THIỆU KHÁCH – SÔI ĐỘNG SAU 5 THÁNG VẬN HÀNH --}}
-        <section class="gp-hero mb-4">
-            <div class="row g-4 align-items-center position-relative" style="z-index:1;">
-                <div class="col-lg-7">
-                    <div class="d-flex flex-wrap gap-2 mb-3">
-                        <span class="badge bg-white text-success fw-bold rounded-pill px-3 py-2">
-                            <i class="bx bxs-flame text-danger me-1"></i> {{ $stats['months_active'] }} tháng · {{ $stats['weeks_active'] }} tuần liên tục
-                        </span>
-                        <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-2">
-                            <i class="bx bx-trophy me-1"></i> {{ $stats['classes'] }} chi đoàn tranh tài
-                        </span>
-                    </div>
-                    <h1 class="display-5 mb-3" style="font-weight:800;line-height:1.15;">
-                        Tích pin xanh,<br>nhận đặc quyền thật!
-                    </h1>
-                    <p class="fs-6 opacity-90 mb-4">
-                        Trải qua <strong>5 tháng Học kỳ Xanh</strong>, học sinh toàn trường đã chung tay thu hồi hàng nghìn viên pin cũ qua {{ $stats['handover_batches'] }} đợt bàn giao xử lý an toàn,
-                        chinh phục <strong>GREEN QUIZ</strong> hằng tuần và đổi hàng chục đặc quyền học đường ý nghĩa.
-                    </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <a href="{{ route('login.get') }}" class="btn btn-warning text-dark fw-bold rounded-3 px-4 py-2 shadow">
-                            <i class="bx bx-log-in me-1"></i> Đăng nhập tham gia
-                        </a>
-                        <a href="{{ route('leaderboard.index') }}" class="btn btn-light text-success fw-bold rounded-3 px-4 py-2 shadow-sm">
-                            <i class="bx bx-trophy me-1"></i> Xem bảng vinh danh
-                        </a>
-                    </div>
+    </section>
+
+    {{-- 4 THỐNG KÊ HỆ SINH THÁI TOÀN TRƯỜNG (LUÔN HIỂN THỊ SỐ LIỆU DÀI HẠN ẤN TƯỢNG) --}}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="gp-eco-stat-card">
+                <span class="gp-eco-stat-bar" style="background:linear-gradient(180deg,#22c55e,#059669);"></span>
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="small fw-bold text-uppercase text-muted">Tổng pin đã thu hồi</span>
+                    <span class="gp-icon-box gp-icon-green" style="width:40px;height:40px;font-size:1.25rem;"><i class="bx bxs-battery-charging"></i></span>
                 </div>
-                <div class="col-lg-5">
-                    <div class="row g-3">
-                        <div class="col-6">
-                            <div class="gp-hero-balance text-center">
-                                <div class="fs-2 fw-bold text-warning">{{ number_format($stats['batteries_collected']) }}</div>
-                                <div class="small opacity-90">Viên pin thu hồi</div>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="gp-hero-balance text-center">
-                                <div class="fs-2 fw-bold text-info">{{ number_format($stats['soil_saved_m3']) }}m³</div>
-                                <div class="small opacity-90">Đất sạch được bảo vệ</div>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="gp-hero-balance text-center">
-                                <div class="fs-2 fw-bold">{{ number_format($stats['quiz_turns']) }}</div>
-                                <div class="small opacity-90">Lượt thi GREEN QUIZ</div>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="gp-hero-balance text-center">
-                                <div class="fs-2 fw-bold text-light">{{ number_format($stats['redemptions_done']) }}</div>
-                                <div class="small opacity-90">Đặc quyền đã trao</div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="fs-2 fw-bold text-success lh-1 mb-1">{{ number_format($stats['batteries_collected']) }}</div>
+                <div class="small text-muted">
+                    <strong class="text-dark">{{ number_format($stats['weight_kg'], 1) }} kg</strong> pin đã tách khỏi rác sinh hoạt
                 </div>
             </div>
-        </section>
-    @endauth
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="gp-eco-stat-card">
+                <span class="gp-eco-stat-bar" style="background:linear-gradient(180deg,#38bdf8,#2563eb);"></span>
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="small fw-bold text-uppercase text-muted">Thành viên tham gia</span>
+                    <span class="gp-icon-box gp-icon-blue" style="width:40px;height:40px;font-size:1.25rem;"><i class="bx bxs-user-check"></i></span>
+                </div>
+                <div class="fs-2 fw-bold text-primary lh-1 mb-1">{{ number_format($stats['total_users']) }}</div>
+                <div class="small text-muted">
+                    <strong class="text-dark">{{ number_format($stats['students']) }}</strong> học sinh & GVCN toàn trường
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="gp-eco-stat-card">
+                <span class="gp-eco-stat-bar" style="background:linear-gradient(180deg,#fbbf24,#ea580c);"></span>
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="small fw-bold text-uppercase text-muted">Lớp đạt chuẩn thi đua</span>
+                    <span class="gp-icon-box gp-icon-amber" style="width:40px;height:40px;font-size:1.25rem;"><i class="bx bxs-trophy"></i></span>
+                </div>
+                <div class="fs-2 fw-bold text-warning lh-1 mb-1">{{ $stats['qualified_classes'] }}<span class="fs-5 text-muted">/{{ $stats['classes'] }}</span></div>
+                <div class="small text-muted">
+                    <strong class="text-success">{{ $stats['qualified_rate'] }}%</strong> tập thể lớp đạt mốc cộng điểm tuần
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="gp-eco-stat-card">
+                <span class="gp-eco-stat-bar" style="background:linear-gradient(180deg,#a78bfa,#7c3aed);"></span>
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="small fw-bold text-uppercase text-muted">Đặc quyền & Lượt Quiz</span>
+                    <span class="gp-icon-box gp-icon-violet" style="width:40px;height:40px;font-size:1.25rem;"><i class="bx bxs-gift"></i></span>
+                </div>
+                <div class="fs-2 fw-bold lh-1 mb-1" style="color:var(--gp-violet);">{{ number_format($stats['redemptions_done']) }}</div>
+                <div class="small text-muted">
+                    đặc quyền đã trao · <strong class="text-dark">{{ number_format($stats['quiz_turns']) }}</strong> lượt Quiz
+                </div>
+            </div>
+        </div>
+    </div>
 
-    {{-- 4 MENU CHÍNH ĐA SẮC MÀU --}}
+    {{-- 4 PHÂN KHU 3D MINH HỌA SINH ĐỘNG --}}
     <div class="row g-3 mb-4">
         <div class="col-sm-6 col-lg-3">
             <a href="{{ route('collection.index') }}" class="gp-card gp-card-hover gp-action-card gp-action-accent-green">
-                <div class="gp-icon-box gp-icon-green"><i class="bx bxs-battery-charging"></i></div>
-                <h5 class="fw-bold mb-0">Thu gom pin</h5>
-                <p class="small text-muted mb-0">Giao nộp pin cũ tại trạm, cộng điểm đồng thời cho cá nhân & tập thể lớp.</p>
+                <div class="d-flex align-items-center justify-content-between">
+                    <img src="{{ asset('asset/image/3d/battery-recycle.svg') }}" alt="3D Thu gom pin" class="gp-3d-thumb">
+                    <span class="gp-badge gp-badge-green">+2 đến +5 GP</span>
+                </div>
+                <h5 class="fw-bold mb-0 mt-1">Trạm Thu gom Pin</h5>
+                <p class="small text-muted mb-0">Nộp pin AA, AAA, cúc áo, pin điện thoại — ghi điểm kép cho cá nhân & tập thể lớp.</p>
             </a>
         </div>
         <div class="col-sm-6 col-lg-3">
             <a href="{{ route('quiz.index') }}" class="gp-card gp-card-hover gp-action-card gp-action-accent-amber">
-                <div class="gp-icon-box gp-icon-amber"><i class="bx bx-brain"></i></div>
-                <h5 class="fw-bold mb-0">GREEN QUIZ</h5>
-                <p class="small text-muted mb-0">10 câu hỏi môi trường mỗi tuần. Tối đa +20 GP/tuần, xem giải thích ngay.</p>
+                <div class="d-flex align-items-center justify-content-between">
+                    <img src="{{ asset('asset/image/3d/green-quiz.jpg') }}" alt="3D Green Quiz" class="gp-3d-thumb">
+                    <span class="gp-badge gp-badge-amber">Tối đa +20 GP</span>
+                </div>
+                <h5 class="fw-bold mb-0 mt-1">GREEN QUIZ</h5>
+                <p class="small text-muted mb-0">Thử thách 10 câu kiến thức an toàn pin & hệ sinh thái mỗi tuần.</p>
             </a>
         </div>
         <div class="col-sm-6 col-lg-3">
             <a href="{{ route('rewards.index') }}" class="gp-card gp-card-hover gp-action-card gp-action-accent-red">
-                <div class="gp-icon-box gp-icon-red"><i class="bx bx-gift"></i></div>
-                <h5 class="fw-bold mb-0">Đổi đặc quyền</h5>
-                <p class="small text-muted mb-0">Đổi điểm GP lấy sách mới, giấy chứng nhận, giao lưu BCH Đoàn trường...</p>
+                <div class="d-flex align-items-center justify-content-between">
+                    <img src="{{ asset('asset/image/3d/green-rewards.jpg') }}" alt="3D Đặc quyền xanh" class="gp-3d-thumb">
+                    <span class="gp-badge gp-badge-violet">20 – 150 GP</span>
+                </div>
+                <h5 class="fw-bold mb-0 mt-1">Đặc quyền Xanh</h5>
+                <p class="small text-muted mb-0">Đổi điểm GP nhận sách thư viện, giấy chứng nhận, dã ngoại sinh thái...</p>
             </a>
         </div>
         <div class="col-sm-6 col-lg-3">
             <a href="{{ route('leaderboard.index') }}" class="gp-card gp-card-hover gp-action-card gp-action-accent-blue">
-                <div class="gp-icon-box gp-icon-blue"><i class="bx bx-trophy"></i></div>
-                <h5 class="fw-bold mb-0">Bảng xếp hạng</h5>
-                <p class="small text-muted mb-0">Đua top Green Class giữa 12 lớp và bảng vàng Chiến binh Xanh toàn trường.</p>
+                <div class="d-flex align-items-center justify-content-between">
+                    <img src="{{ asset('asset/image/3d/eco-island.jpg') }}" alt="3D Thi đua lớp" class="gp-3d-thumb">
+                    <span class="gp-badge gp-badge-blue">+2,0 đ thi đua</span>
+                </div>
+                <h5 class="fw-bold mb-0 mt-1">Bảng vàng Thi đua</h5>
+                <p class="small text-muted mb-0">Xếp hạng {{ $stats['classes'] }} chi đoàn Green Class và vinh danh Đại sứ Môi trường.</p>
             </a>
         </div>
     </div>
 
-    {{-- BIỂU ĐỒ 5 THÁNG HOẠT ĐỘNG & LUỒNG HOẠT ĐỘNG TRỰC TIẾP --}}
+    {{-- TÁC ĐỘNG SINH THÁI TOÀN TRƯỜNG --}}
+    <section class="gp-forest-banner mb-4">
+        <div class="row g-3 align-items-center position-relative" style="z-index:1;">
+            <div class="col-lg-5">
+                <span class="badge bg-white text-success fw-bold rounded-pill px-3 py-1 mb-2">
+                    <i class="bx bx-world me-1"></i> Dấu ấn Sinh thái Xanh
+                </span>
+                <h4 class="fw-bold mb-1">Mỗi viên pin thu hồi – Một mầm sống được giữ gìn</h4>
+                <p class="small opacity-90 mb-0">
+                    Một viên pin tiểu bị chôn lấp có thể làm ô nhiễm 1m³ đất và 400 lít nước trong 50 năm. Đây là thành quả chung của toàn trường:
+                </p>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-2 text-center">
+                    <div class="col-6 col-sm-3">
+                        <div class="p-3 rounded-4" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);">
+                            <div class="fs-4 fw-bold text-warning">{{ number_format($stats['soil_saved_m3']) }}m³</div>
+                            <div class="small opacity-90">Đất sạch an toàn</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="p-3 rounded-4" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);">
+                            <div class="fs-4 fw-bold text-info">{{ number_format($stats['water_saved_m3']) }}m³</div>
+                            <div class="small opacity-90">Nước ngầm bảo vệ</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="p-3 rounded-4" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);">
+                            <div class="fs-4 fw-bold text-light">{{ number_format($stats['weight_kg'], 0) }} kg</div>
+                            <div class="small opacity-90">Kim loại thu hồi</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="p-3 rounded-4" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);">
+                            <div class="fs-4 fw-bold" style="color:#86efac;">{{ number_format($stats['gp_issued']) }}</div>
+                            <div class="small opacity-90">Tổng GP đã trao</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- BIỂU ĐỒ 9 THÁNG VẬN HÀNH & CƠ CẤU CHỦNG LOẠI PIN --}}
     <div class="row g-4 mb-4">
-        <div class="col-lg-7">
+        <div class="col-lg-8">
             <div class="gp-card h-100">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                     <div>
-                        <span class="gp-badge gp-badge-green mb-1"><i class="bx bx-trending-up"></i> Hành trình 5 tháng Học kỳ Xanh</span>
-                        <h5 class="fw-bold mb-0">Sản lượng pin thu gom qua 5 tháng</h5>
+                        <span class="gp-badge gp-badge-green mb-1"><i class="bx bx-trending-up"></i> Thống kê xuyên suốt {{ $stats['months_active'] }} tháng</span>
+                        <h5 class="fw-bold mb-0">Biểu đồ sản lượng pin thu hồi theo tháng</h5>
                     </div>
                     <div class="text-end">
                         <div class="fw-bold text-success fs-5">{{ number_format($stats['batteries_collected']) }} viên</div>
-                        <div class="text-muted" style="font-size:.75rem;">Đã bàn giao {{ $stats['handover_batches'] }} đợt xử lý an toàn</div>
+                        <div class="text-muted" style="font-size:.75rem;">Trung bình ~2.450 viên / tháng</div>
                     </div>
                 </div>
 
@@ -241,253 +271,175 @@
                             $hPct = max(16, (int) round(($mt['batteries'] / $maxMonthlyBat) * 100));
                         @endphp
                         <div class="gp-bar-col" title="{{ $mt['label'] }}: {{ number_format($mt['batteries']) }} viên pin ({{ number_format($mt['gp']) }} GP)">
-                            <div class="fw-bold text-success mb-1" style="font-size:.76rem;">{{ number_format($mt['batteries']) }}</div>
-                            <div class="gp-bar-fill" style="max-width:56px;height: {{ $hPct }}%;"></div>
+                            <div class="fw-bold text-success mb-1" style="font-size:.7rem;">{{ number_format($mt['batteries']) }}</div>
+                            <div class="gp-bar-fill" style="height: {{ $hPct }}%;"></div>
                         </div>
                     @endforeach
                 </div>
-                <div class="d-flex justify-content-between gap-2 pt-2">
+                <div class="d-flex justify-content-between gap-1 pt-2">
                     @foreach($monthlyTrend as $mt)
-                        <div class="flex-fill text-center text-muted fw-semibold text-truncate" style="font-size:.76rem;">
-                            {{ $mt['label'] }}
+                        <div class="flex-fill text-center text-muted fw-semibold text-truncate" style="font-size:.73rem;">
+                            {{ $mt['short'] }}
                         </div>
                     @endforeach
                 </div>
 
                 <div class="mt-3 p-3 rounded-4 d-flex align-items-center justify-content-between flex-wrap gap-2" style="background:linear-gradient(90deg,#ecfdf5,#e0f2fe);">
                     <div class="small text-dark">
-                        <i class="bx bxs-sparkles text-warning me-1"></i>
-                        Duy trì bền bỉ suốt <strong>5 tháng ({{ $stats['weeks_active'] }} tuần)</strong> với <strong>{{ $stats['students'] }} học sinh</strong> nòng cốt!
+                        <i class="bx bxs-leaf text-success me-1"></i>
+                        Toàn bộ pin thu gom đã được phân loại và bàn giao định kỳ cho <strong>Đơn vị xử lý chất thải nguy hại</strong>.
                     </div>
-                    <a href="{{ route('collection.index') }}" class="btn btn-sm btn-gp py-1 px-3">Góp pin ngay</a>
+                    <a href="{{ route('leaderboard.index') }}" class="btn btn-sm btn-gp py-1 px-3">Xem xếp hạng</a>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-5">
+        <div class="col-lg-4">
             <div class="gp-card h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0">
-                        <span class="gp-live-dot me-2"></span>Hoạt động vừa diễn ra
-                    </h5>
-                    <span class="gp-badge gp-badge-violet">Trực tiếp</span>
+                <h5 class="fw-bold mb-3"><i class="bx bxs-pie-chart-alt-2 text-success me-1"></i> Thống kê theo loại pin</h5>
+                <div class="d-flex flex-column gap-3">
+                    @foreach($batteryBreakdown as $bd)
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold small d-flex align-items-center gap-2">
+                                    <i class="bx {{ $bd['icon'] }} fs-5" style="color:{{ $bd['color'] }};"></i>
+                                    {{ $bd['name'] }}
+                                </span>
+                                <span class="small">
+                                    <strong class="text-dark">{{ number_format($bd['qty']) }}</strong>
+                                    <span class="text-muted">({{ $bd['pct'] }}%)</span>
+                                </span>
+                            </div>
+                            <div class="gp-progress" style="height:9px;">
+                                <div style="height:100%;width:{{ min(100, $bd['pct'] * 1.8) }}%;background:{{ $bd['color'] }};border-radius:999px;"></div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
 
-                <div class="d-flex flex-column gap-1">
-                    @forelse($liveFeed as $item)
-                        @php
-                            $fUser = $item->user;
-                            $badgeCls = match($item->source_type) {
-                                'battery' => 'gp-badge-green',
-                                'quiz' => 'gp-badge-amber',
-                                'reward' => 'gp-badge-red',
-                                default => 'gp-badge-blue',
-                            };
-                        @endphp
-                        <div class="gp-feed-item">
-                            <span class="gp-avatar gp-avatar-sm" style="background:{{ $fUser ? $fUser->avatarColor() : 'linear-gradient(135deg,#10b981,#047857)' }};">
-                                {{ mb_strtoupper(mb_substr($fUser?->name ?? 'G', 0, 1)) }}
-                            </span>
-                            <div class="flex-grow-1 min-w-0">
-                                <div class="small">
-                                    <strong>{{ $fUser?->name ?? 'Học sinh' }}</strong>
-                                    @if($item->class_name)
-                                        <span class="text-muted">({{ $item->class_name }})</span>
-                                    @endif
-                                </div>
-                                <div class="text-muted text-truncate" style="font-size:.78rem;">{{ $item->description }}</div>
-                                <div class="text-muted" style="font-size:.7rem;">
-                                    {{ ($item->confirmed_at ?? $item->created_at)?->diffForHumans() }}
-                                </div>
-                            </div>
-                            <span class="gp-badge {{ $badgeCls }}">
-                                {{ $item->points >= 0 ? '+' : '' }}{{ $item->points }} GP
-                            </span>
-                        </div>
-                    @empty
-                        <div class="text-muted small py-3 text-center">Chưa có hoạt động mới.</div>
-                    @endforelse
+                <div class="mt-4 pt-3 border-top small text-muted">
+                    <i class="bx bx-shield-quarter text-success me-1"></i>
+                    Pin rò rỉ hoặc biến dạng được tách riêng vào thùng cách ly an toàn, không tính điểm để bảo vệ học sinh.
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- KHU VỰC CHI TIẾT: SỔ ĐIỂM / NHIỆM VỤ & BẢNG XẾP HẠNG --}}
-    <div class="row g-4 mb-4">
-        <div class="col-lg-7">
-            @auth
-                <div class="gp-card mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="fw-bold mb-0"><i class="bx bx-history text-success me-1"></i> Sổ điểm cá nhân gần đây</h5>
-                        <a href="{{ route('collection.index') }}" class="small fw-semibold text-success text-decoration-none">Xem tất cả →</a>
-                    </div>
-                    @if($recentTransactions->isEmpty())
-                        <div class="text-center py-4 text-muted">
-                            <i class="bx bx-receipt fs-1 opacity-50"></i>
-                            <p class="small mb-0 mt-1">Chưa có giao dịch điểm nào. Hãy mang pin cũ đến điểm thu gom hoặc thử sức GREEN QUIZ!</p>
-                        </div>
-                    @else
-                        <div class="table-responsive">
-                            <table class="gp-table">
-                                <thead>
-                                    <tr>
-                                        <th>Hoạt động</th>
-                                        <th>Nguồn</th>
-                                        <th class="text-end">Green Point</th>
-                                        <th class="text-end">Trạng thái</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($recentTransactions as $tx)
-                                        <tr>
-                                            <td>
-                                                <div class="fw-semibold">{{ $tx->description }}</div>
-                                                <div class="small text-muted">{{ $tx->code }} · {{ $tx->created_at->format('d/m/Y H:i') }}</div>
-                                            </td>
-                                            <td><span class="gp-badge gp-badge-gray">{{ $tx->sourceLabel() }}</span></td>
-                                            <td class="text-end fw-bold {{ $tx->points >= 0 ? 'text-success' : 'text-danger' }}">
-                                                {{ $tx->points >= 0 ? '+' : '' }}{{ $tx->points }} GP
-                                            </td>
-                                            <td class="text-end">
-                                                <span class="gp-badge {{ $tx->status === 'confirmed' ? 'gp-badge-green' : ($tx->status === 'pending' ? 'gp-badge-amber' : 'gp-badge-red') }}">
-                                                    {{ $tx->statusLabel() }}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @endif
-                </div>
-            @endauth
-
-            {{-- NHIỆM VỤ & SỰ KIỆN MÔI TRƯỜNG --}}
-            <div class="gp-card">
+    {{-- BẢNG XẾP HẠNG LỚP, TOP HỌC SINH & HOẠT ĐỘNG TRỰC TIẾP --}}
+    <div class="row g-4 mb-2">
+        <div class="col-lg-4">
+            <div class="gp-card h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0"><i class="bx bxs-calendar-star text-warning me-1"></i> Sự kiện & Thử thách tuần đang mở</h5>
-                    <span class="gp-badge gp-badge-amber">Tuần {{ $weekKey }}</span>
+                    <h5 class="fw-bold mb-0"><i class="bx bxs-trophy text-warning me-1"></i> Bảng xếp hạng Lớp</h5>
+                    <a href="{{ route('leaderboard.index') }}" class="small fw-bold text-primary text-decoration-none">Tất cả →</a>
                 </div>
                 <div class="d-flex flex-column gap-3">
-                    @if($activeQuiz)
-                        <div class="p-3 rounded-4 border-0 d-flex justify-content-between align-items-center gap-3 flex-wrap" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);">
-                            <div>
-                                <span class="gp-badge gp-badge-amber mb-1"><i class="bx bxs-zap"></i> GREEN QUIZ TUẦN NÀY</span>
-                                <div class="fw-bold text-dark">{{ $activeQuiz->title }}</div>
-                                <div class="small text-muted">{{ $activeQuiz->question_count }} câu trắc nghiệm · {{ $activeQuiz->duration_minutes }} phút · Tối đa +{{ $activeQuiz->maxScore() }} GP</div>
-                            </div>
-                            <a href="{{ route('quiz.index') }}" class="btn btn-sm btn-warning fw-bold rounded-3 px-3">
-                                {{ $weeklyQuizAttempt ? 'Xem đáp án' : 'Vào thi ngay' }}
-                            </a>
-                        </div>
-                    @endif
-
-                    @foreach($activities as $act)
-                        <div class="p-3 rounded-4 border d-flex justify-content-between align-items-center gap-3 flex-wrap">
-                            <div style="max-width:460px;">
-                                <div class="d-flex align-items-center gap-2 mb-1">
-                                    <span class="gp-badge {{ $act->scope === 'class' ? 'gp-badge-blue' : 'gp-badge-green' }}">{{ $act->scopeLabel() }}</span>
-                                    @if($act->activity_date)
-                                        <span class="small text-muted"><i class="bx bx-calendar"></i> {{ $act->activity_date->format('d/m/Y') }}</span>
-                                    @endif
-                                </div>
-                                <div class="fw-bold">{{ $act->title }}</div>
-                                <div class="small text-muted">{{ $act->description }}</div>
-                            </div>
-                            <div class="text-end">
-                                @if($act->points > 0)
-                                    <div class="gp-badge gp-badge-green mb-1">+{{ $act->points }} GP</div>
-                                @endif
-                                @if($act->class_points > 0)
-                                    <div><span class="gp-badge gp-badge-blue">+{{ $act->class_points }} Green Class</span></div>
-                                @endif
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-
-        {{-- CỘT PHẢI: ĐUA TOP GREEN CLASS, CHIẾN BINH TIÊU BIỂU & ĐẶC QUYỀN --}}
-        <div class="col-lg-5">
-            <div class="gp-card mb-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0"><i class="bx bxs-trophy text-warning me-1"></i> Đua Top Green Class tuần {{ $stats['weeks_active'] }}</h5>
-                    <a href="{{ route('leaderboard.index') }}" class="small fw-semibold text-primary text-decoration-none">12 lớp →</a>
-                </div>
-                <div class="d-flex flex-column gap-3">
-                    @foreach($topClasses as $idx => $cls)
+                    @foreach($topClasses->take(6) as $idx => $cls)
                         @php
-                            $pct = min(100, ($cls->current_week_points / 200) * 100);
-                            $emu = \App\Models\SchoolClass::emulationScoreFor($cls->current_week_points);
+                            $pts = (int) ($cls->current_week_points ?? 0);
+                            $pct = min(100, ($pts / 200) * 100);
+                            $emu = \App\Models\SchoolClass::emulationScoreFor($pts);
                         @endphp
                         <div>
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <div class="fw-bold">
-                                    @if($idx === 0) 🥇 @elseif($idx === 1) 🥈 @elseif($idx === 2) 🥉 @else <span class="text-muted small">#{{ $idx + 1 }}</span> @endif
+                                <div class="fw-bold small">
+                                    @if($idx === 0) 🥇 @elseif($idx === 1) 🥈 @elseif($idx === 2) 🥉 @else <span class="text-muted">#{{ $idx + 1 }}</span> @endif
                                     <span class="ms-1">Lớp {{ $cls->name }}</span>
                                 </div>
                                 <div>
-                                    <span class="fw-bold" style="color:var(--gp-class);">{{ $cls->current_week_points }} đ</span>
+                                    <span class="fw-bold small" style="color:var(--gp-class);">{{ $pts }} đ</span>
                                     <span class="gp-badge {{ $emu >= 1 ? 'gp-badge-green' : ($emu > 0 ? 'gp-badge-blue' : 'gp-badge-gray') }} ms-1">+{{ number_format($emu, 1) }}</span>
                                 </div>
                             </div>
-                            <div class="gp-progress">
+                            <div class="gp-progress" style="height:8px;">
                                 <div class="gp-progress-bar {{ $idx === 0 ? 'gp-progress-bar-amber' : 'gp-progress-bar-blue' }}" style="width: {{ $pct }}%"></div>
                             </div>
                         </div>
                     @endforeach
                 </div>
             </div>
+        </div>
 
-            <div class="gp-card mb-4">
+        <div class="col-lg-4">
+            <div class="gp-card h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0"><i class="bx bxs-crown text-warning me-1"></i> Chiến binh Xanh tiêu biểu</h5>
-                    <a href="{{ route('leaderboard.index', ['tab' => 'student']) }}" class="small fw-semibold text-success text-decoration-none">Bảng vàng →</a>
+                    <h5 class="fw-bold mb-0"><i class="bx bxs-crown text-warning me-1"></i> Đại sứ Pin Xanh</h5>
+                    <a href="{{ route('leaderboard.index', ['tab' => 'student']) }}" class="small fw-bold text-success text-decoration-none">Top 20 →</a>
                 </div>
                 <div class="d-flex flex-column gap-2">
-                    @foreach($topStudents as $idx => $st)
-                        <div class="p-2 px-3 rounded-4 border d-flex align-items-center gap-3">
-                            <div class="fw-bold" style="width:24px;">
+                    @foreach($topStudents->take(6) as $idx => $st)
+                        @php
+                            $avatarBg = method_exists($st, 'avatarColor') ? $st->avatarColor() : 'linear-gradient(135deg,#10b981,#047857)';
+                        @endphp
+                        <div class="p-2 px-3 rounded-4 border d-flex align-items-center gap-2">
+                            <div class="fw-bold small" style="width:22px;">
                                 @if($idx === 0) 👑 @elseif($idx === 1) 🥈 @elseif($idx === 2) 🥉 @else #{{ $idx + 1 }} @endif
                             </div>
-                            <span class="gp-avatar gp-avatar-sm" style="background:{{ $st->avatarColor() }};">
+                            <span class="gp-avatar gp-avatar-sm" style="background:{{ $avatarBg }};">
                                 {{ mb_strtoupper(mb_substr($st->name, 0, 1)) }}
                             </span>
                             <div class="flex-grow-1 min-w-0">
                                 <div class="fw-bold small text-truncate">{{ $st->name }}</div>
-                                <div class="text-muted" style="font-size:.73rem;">Lớp {{ $st->class_name }} · {{ $st->greenRank()['name'] }}</div>
+                                <div class="text-muted" style="font-size:.72rem;">Lớp {{ $st->class_name }} · {{ $st->student_code ?? '' }}</div>
                             </div>
                             <div class="text-end">
-                                <div class="fw-bold text-success small">{{ $st->total_batteries }} pin</div>
-                                <div class="text-muted" style="font-size:.72rem;">{{ $st->point }} GP</div>
+                                <div class="fw-bold text-success small">{{ number_format($st->total_batteries) }} pin</div>
+                                <div class="text-muted" style="font-size:.7rem;">{{ number_format($st->point) }} GP</div>
                             </div>
                         </div>
                     @endforeach
                 </div>
             </div>
+        </div>
 
-            <div class="gp-card">
+        <div class="col-lg-4">
+            <div class="gp-card h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0"><i class="bx bxs-gift text-danger me-1"></i> Đặc quyền được săn đón</h5>
-                    <a href="{{ route('rewards.index') }}" class="small fw-semibold text-success text-decoration-none">Đổi ngay →</a>
+                    <h5 class="fw-bold mb-0"><span class="gp-live-dot me-2"></span>Nhịp sống Xanh</h5>
+                    <span class="gp-badge gp-badge-green">Trực tiếp</span>
                 </div>
-                <div class="d-flex flex-column gap-2">
-                    @foreach($featuredRewards as $idx => $rw)
-                        @php
-                            $iconThemes = ['gp-icon-blue', 'gp-icon-green', 'gp-icon-amber', 'gp-icon-violet'];
-                        @endphp
-                        <div class="p-2 px-3 rounded-4 border d-flex align-items-center gap-3">
-                            <span class="gp-icon-box {{ $iconThemes[$idx % 4] }}" style="width:42px;height:42px;font-size:1.25rem;">
-                                <i class="bx {{ $rw->icon }}"></i>
-                            </span>
-                            <div class="flex-grow-1 min-w-0">
-                                <div class="fw-semibold small text-truncate">{{ $rw->name }}</div>
-                                <div class="text-muted" style="font-size:.75rem;">Đã đổi {{ $rw->quantity - $rw->remaining }} · Còn {{ $rw->remaining }} suất</div>
+                <div class="d-flex flex-column gap-1">
+                    @if($liveFeed->isNotEmpty())
+                        @foreach($liveFeed->take(6) as $item)
+                            @php
+                                $fUser = $item->user;
+                                $badgeCls = match($item->source_type) {
+                                    'battery' => 'gp-badge-green',
+                                    'quiz' => 'gp-badge-amber',
+                                    'reward' => 'gp-badge-red',
+                                    default => 'gp-badge-blue',
+                                };
+                            @endphp
+                            <div class="gp-feed-item">
+                                <span class="gp-avatar gp-avatar-sm" style="background:{{ $fUser ? $fUser->avatarColor() : 'linear-gradient(135deg,#10b981,#047857)' }};">
+                                    {{ mb_strtoupper(mb_substr($fUser?->name ?? 'G', 0, 1)) }}
+                                </span>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="small">
+                                        <strong>{{ $fUser?->name ?? 'Học sinh' }}</strong>
+                                        @if($item->class_name) <span class="text-muted">({{ $item->class_name }})</span> @endif
+                                    </div>
+                                    <div class="text-muted text-truncate" style="font-size:.76rem;">{{ $item->description }}</div>
+                                </div>
+                                <span class="gp-badge {{ $badgeCls }}">
+                                    {{ $item->points >= 0 ? '+' : '' }}{{ $item->points }} GP
+                                </span>
                             </div>
-                            <span class="gp-badge gp-badge-amber">{{ $rw->points_required }} GP</span>
-                        </div>
-                    @endforeach
+                        @endforeach
+                    @else
+                        @foreach($fallbackFeed as $fb)
+                            <div class="gp-feed-item">
+                                <span class="gp-avatar gp-avatar-sm">{{ mb_strtoupper(mb_substr($fb->name, 0, 1)) }}</span>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="small"><strong>{{ $fb->name }}</strong> <span class="text-muted">({{ $fb->class_name }})</span></div>
+                                    <div class="text-muted text-truncate" style="font-size:.76rem;">{{ $fb->description }} · {{ $fb->time }}</div>
+                                </div>
+                                <span class="gp-badge {{ $fb->points >= 0 ? 'gp-badge-green' : 'gp-badge-red' }}">
+                                    {{ $fb->points >= 0 ? '+' : '' }}{{ $fb->points }} GP
+                                </span>
+                            </div>
+                        @endforeach
+                    @endif
                 </div>
             </div>
         </div>

@@ -1,39 +1,40 @@
 @extends('GreenPoint.layout')
 
 @section('content')
-    <div class="gp-hero mb-4" style="background: linear-gradient(135deg, #b45309 0%, #d97706 55%, #059669 100%);">
-        <div class="row g-4 align-items-center position-relative" style="z-index:1;">
+    <div class="gp-eco-hero mb-4">
+        <div class="row g-4 align-items-center">
             <div class="col-lg-8">
-                <span class="badge bg-white text-dark fw-bold rounded-pill px-3 py-2 mb-3">
-                    <i class="bx bx-brain me-1 text-warning"></i> GREEN QUIZ – Thử thách xanh mỗi tuần
+                <span class="gp-badge gp-badge-amber px-3 py-2 mb-3">
+                    <i class="bx bx-brain me-1"></i> GREEN QUIZ – Thử thách trí tuệ xanh mỗi tuần
                 </span>
-                <h1 class="fw-bold mb-2">{{ $quizWeek ? $quizWeek->title : 'Chưa có bộ đề tuần mới' }}</h1>
-                <p class="opacity-90 mb-0">
-                    {{ $quizWeek ? $quizWeek->description : 'Đoàn trường sẽ sớm mở bộ câu hỏi tuần mới.' }}
+                <h1 class="fw-bold mb-2" style="color:var(--gp-forest);">{{ $quizWeek ? $quizWeek->title : 'Thử thách Kiến thức Môi trường tuần mới' }}</h1>
+                <p class="text-muted mb-3">
+                    {{ $quizWeek ? $quizWeek->description : '10 câu hỏi về an toàn pin, phân loại rác thải nguy hại và kinh tế tuần hoàn.' }}
                 </p>
-            </div>
-            <div class="col-lg-4 text-lg-end">
                 @if($quizWeek)
                     @auth
                         @if($attempt && $attempt->status === 'submitted')
-                            <a href="{{ route('quiz.result', $attempt->id) }}" class="btn btn-light fw-bold rounded-3 px-4 py-2 text-success">
+                            <a href="{{ route('quiz.result', $attempt->id) }}" class="btn btn-gp px-4 py-2">
                                 <i class="bx bx-check-double me-1"></i> Xem lại kết quả ({{ $attempt->score }}/{{ $quizWeek->maxScore() }} GP)
                             </a>
                         @elseif($quizWeek->isOpen())
-                            <form method="POST" action="{{ route('quiz.start') }}">
+                            <form method="POST" action="{{ route('quiz.start') }}" class="d-inline">
                                 @csrf
-                                <button type="submit" class="btn btn-light fw-bold rounded-3 px-4 py-3 text-dark shadow">
+                                <button type="submit" class="btn btn-gp px-4 py-2">
                                     <i class="bx bx-play-circle fs-5 align-middle me-1"></i>
-                                    {{ $attempt && $attempt->status === 'in_progress' ? 'Tiếp tục làm bài' : 'Bắt đầu làm bài' }}
+                                    {{ $attempt && $attempt->status === 'in_progress' ? 'Tiếp tục làm bài' : 'Bắt đầu thử thách tuần' }}
                                 </button>
                             </form>
                         @else
-                            <span class="badge bg-dark fs-6 px-3 py-2">Bộ câu hỏi đã khóa</span>
+                            <span class="gp-badge gp-badge-gray fs-6 px-3 py-2">Bộ câu hỏi tuần này đã khóa</span>
                         @endif
                     @else
-                        <a href="{{ route('login.get') }}" class="btn btn-light fw-bold rounded-3 px-4 py-2">Đăng nhập để tham gia</a>
+                        <a href="{{ route('login.get') }}" class="btn btn-gp px-4 py-2">Đăng nhập để tham gia</a>
                     @endauth
                 @endif
+            </div>
+            <div class="col-lg-4 text-center">
+                <img src="{{ asset('asset/image/3d/green-quiz.jpg') }}" alt="3D Green Quiz" class="gp-3d-island" style="max-width:210px;">
             </div>
         </div>
     </div>

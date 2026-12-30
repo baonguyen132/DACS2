@@ -1,27 +1,32 @@
 @extends('GreenPoint.layout')
 
 @section('content')
-    <div class="gp-hero mb-4" style="background: linear-gradient(130deg, #064e3b 0%, #059669 40%, #7c3aed 85%, #db2777 100%);">
-        <div class="row g-4 align-items-center position-relative" style="z-index:1;">
+    <div class="gp-eco-hero mb-4">
+        <div class="row g-4 align-items-center">
             <div class="col-lg-8">
-                <span class="badge bg-white text-dark fw-bold rounded-pill px-3 py-2 mb-3">
-                    <i class="bx bxs-gift text-danger me-1"></i> GREEN REWARDS – Đặc quyền thật trong trường học
+                <span class="gp-badge gp-badge-green px-3 py-2 mb-3">
+                    <i class="bx bxs-gift text-success me-1"></i> GREEN REWARDS – Đặc quyền thật trong trường học
                 </span>
-                <h1 class="fw-bold mb-2">Đổi điểm Xanh – Nhận đặc quyền thật!</h1>
-                <p class="opacity-90 mb-0">
-                    Điểm Green Point chỉ bị trừ <strong>khi Đoàn trường phê duyệt</strong>. Nếu từ chối hoặc hủy trước khi duyệt, bạn không mất điểm.
+                <h1 class="fw-bold mb-2" style="color:var(--gp-forest);">Đổi điểm Xanh – Nhận đặc quyền thật!</h1>
+                <p class="text-muted mb-3">
+                    Điểm Green Point chỉ bị trừ <strong>khi Đoàn trường phê duyệt</strong>. Đã có hơn <strong>768+ đặc quyền</strong> thư viện, giấy chứng nhận và chuyến trải nghiệm sinh thái được trao cho học sinh!
                 </p>
-            </div>
-            <div class="col-lg-4 text-lg-end">
                 @auth
-                    <div class="gp-hero-balance d-inline-block text-start">
-                        <div class="small text-uppercase opacity-85">Ví điểm của bạn</div>
-                        <div class="fs-2 fw-bold text-warning">{{ number_format($user->point) }} GP</div>
-                        <div class="small opacity-85">Đã dùng đổi thưởng: {{ number_format($user->spent_points) }} GP</div>
+                    <div class="d-inline-flex align-items-center gap-3 p-2 px-3 rounded-4 bg-white border shadow-sm">
+                        <div>
+                            <div class="small text-muted">Ví điểm khả dụng</div>
+                            <div class="fs-4 fw-bold text-success">{{ number_format($user->point) }} GP</div>
+                        </div>
+                        <div class="border-start ps-3 small text-muted">
+                            Đã dùng đổi quà<br><strong class="text-dark">{{ number_format($user->spent_points) }} GP</strong>
+                        </div>
                     </div>
                 @else
-                    <a href="{{ route('login.get') }}" class="btn btn-warning fw-bold rounded-3 px-4 py-2 shadow">Đăng nhập để đổi quà</a>
+                    <a href="{{ route('login.get') }}" class="btn btn-gp px-4 py-2">Đăng nhập để đổi quà</a>
                 @endauth
+            </div>
+            <div class="col-lg-4 text-center">
+                <img src="{{ asset('asset/image/3d/green-rewards.jpg') }}" alt="3D Đặc quyền xanh" class="gp-3d-island" style="max-width:210px;">
             </div>
         </div>
     </div>
